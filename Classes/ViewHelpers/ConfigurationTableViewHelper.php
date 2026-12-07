@@ -148,7 +148,7 @@ class ConfigurationTableViewHelper extends \TYPO3Fluid\Fluid\Core\ViewHelper\Abs
             }
             $value = $iconFactory->getIcon($icon, $iconSize)->render();
             $value .=  ' ' . htmlspecialchars($label);
-        } elseif ($value instanceof \TYPO3\CMS\Extbase\DomainObject\AbstractEntity) {
+        } elseif ($value instanceof \Causal\IgLdapSsoAuth\Domain\Model\BackendUserGroup || $value instanceof \Causal\IgLdapSsoAuth\Domain\Model\FrontendUserGroup) {
             if ($value instanceof \Causal\IgLdapSsoAuth\Domain\Model\BackendUserGroup) {
                 $icon = 'status-user-group-backend';
                 $table = 'be_groups';

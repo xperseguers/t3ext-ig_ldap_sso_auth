@@ -58,14 +58,14 @@ class Ldap
      */
     public static function getInstance(?string $identifier = null): self
     {
-        if ($identifier !== null && isset(static::$instances[$identifier])) {
-            return static::$instances[$identifier];
+        if ($identifier !== null && isset(self::$instances[$identifier])) {
+            return self::$instances[$identifier];
         }
 
         $instance = GeneralUtility::makeInstance(__CLASS__);
 
         if ($identifier !== null) {
-            static::$instances[$identifier] = $instance;
+            self::$instances[$identifier] = $instance;
         }
 
         return $instance;
@@ -145,7 +145,7 @@ class Ldap
     public function disconnectAll(): void
     {
         $this->disconnect();
-        foreach (static::$instances as $instance) {
+        foreach (self::$instances as $instance) {
             $instance->disconnect();
         }
     }
@@ -205,7 +205,7 @@ class Ldap
 
                 // If enabled, SSO authentication without password
             }
-            if ($password === null && Configuration::getValue('SSOAuthentication')) {
+            if (Configuration::getValue('SSOAuthentication')) {
 
                 return $this->ldapUtility->getDn();
 

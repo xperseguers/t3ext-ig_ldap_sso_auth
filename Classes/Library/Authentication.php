@@ -61,7 +61,7 @@ class Authentication
     protected static $ldapGroups;
 
     /**
-     * @var AuthenticationService
+     * @var AuthenticationService|null
      */
     protected static $authenticationService;
 
@@ -70,7 +70,7 @@ class Authentication
      *
      * @param AuthenticationService $authenticationService
      */
-    public static function setAuthenticationService(AuthenticationService $authenticationService)
+    public static function setAuthenticationService(AuthenticationService $authenticationService): void
     {
         static::$authenticationService = $authenticationService;
     }
@@ -478,7 +478,8 @@ class Authentication
                     E_USER_DEPRECATED
                 );
 
-                /** @var \Causal\IgLdapSsoAuth\Utility\GetGroupsProcessorInterface */
+                /** @var class-string<\Causal\IgLdapSsoAuth\Utility\GetGroupsProcessorInterface> $className */
+                /** @var \Causal\IgLdapSsoAuth\Utility\GetGroupsProcessorInterface $postProcessor */
                 $postProcessor = GeneralUtility::makeInstance($className);
                 if ($postProcessor instanceof \Causal\IgLdapSsoAuth\Utility\GetGroupsProcessorInterface) {
                     $postProcessor->getUserGroups($groupTable, $ldapUser, $typo3_groups);
@@ -857,7 +858,9 @@ class Authentication
                         !empty($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['ig_ldap_sso_auth']['extraMergeField'][$hookName])
                     ) {
 
-                        $_procObj = GeneralUtility::makeInstance($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['ig_ldap_sso_auth']['extraMergeField'][$hookName]);
+                        /** @var class-string $hookClassName */
+                        $hookClassName = $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['ig_ldap_sso_auth']['extraMergeField'][$hookName];
+                        $_procObj = GeneralUtility::makeInstance($hookClassName);
                         if (!is_callable([$_procObj, 'extraMerge'])) {
                             throw new \UnexpectedValueException(sprintf('Custom marker hook "%s" does not have a method "extraMerge"', $hookName), 1430140817);
                         }

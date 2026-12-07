@@ -42,8 +42,9 @@ class NotificationUtility
     /**
      * Dispatches a PSR-14 event.
      *
-     * @param LdapEventInterface $event
-     * @return LdapEventInterface The event
+     * @template T of LdapEventInterface
+     * @param T $event
+     * @return T The event
      */
     public static function dispatch(LdapEventInterface $event): LdapEventInterface
     {

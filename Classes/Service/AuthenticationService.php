@@ -165,12 +165,7 @@ class AuthenticationService extends \TYPO3\CMS\Core\Authentication\Authenticatio
                 $password = $this->login['uident_text'] ?? $this->login['uident'];
 
                 try {
-                    if ($password !== null) {
-                        $userRecordOrIsValid = Authentication::ldapAuthenticate($this->login['uname'], $password);
-                    } else {
-                        // Could not decrypt password
-                        $userRecordOrIsValid = false;
-                    }
+                    $userRecordOrIsValid = Authentication::ldapAuthenticate($this->login['uname'], $password);
                 } catch (UnresolvedPhpDependencyException $e) {
                     // Possible known exception: 1409566275, LDAP extension is not available for PHP
                     $userRecordOrIsValid = false;

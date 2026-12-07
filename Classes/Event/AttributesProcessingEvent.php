@@ -22,11 +22,12 @@ use LDAP\Connection;
 final class AttributesProcessingEvent implements LdapEventInterface
 {
     /**
+     * @param \LDAP\ResultEntry $entry
      * @param array<int|string, mixed> $attributes
      */
     public function __construct(
         protected readonly Connection $connection,
-        protected readonly mixed /* resource */ $entry,
+        protected readonly mixed /* \LDAP\ResultEntry */ $entry,
         protected array $attributes
     ) {}
 
@@ -39,7 +40,7 @@ final class AttributesProcessingEvent implements LdapEventInterface
     }
 
     /**
-     * @return resource
+     * @return \LDAP\ResultEntry
      */
     public function getEntry()
     {

@@ -79,7 +79,9 @@ abstract class AbstractUserGroupRepository
             ->fetchAssociative();
 
         if (!empty($row)) {
-            $userGroup = GeneralUtility::makeInstance($this->className);
+            /** @var class-string<\Causal\IgLdapSsoAuth\Domain\Model\BackendUserGroup|\Causal\IgLdapSsoAuth\Domain\Model\FrontendUserGroup> $className */
+            $className = $this->className;
+            $userGroup = GeneralUtility::makeInstance($className);
             $this->thawProperties($userGroup, $row);
         } else {
             $userGroup = null;

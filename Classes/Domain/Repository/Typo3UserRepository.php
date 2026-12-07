@@ -134,8 +134,8 @@ class Typo3UserRepository
                 ->where($where)
                 ->orderBy('tx_igldapssoauth_dn', 'DESC');    // rows from LDAP first...
 
-            // Only for BE users, table fe_users has no 'deleted' column
-            if ($table !== 'fe_users') {
+            // Only if the table has a "deleted" column (see TCA)
+            if (isset($GLOBALS['TCA'][$table]['ctrl']['delete'])) {
                 // ... then privilege active records
                 $queryBuilder->addOrderBy('deleted', 'ASC');
             }
@@ -186,8 +186,8 @@ class Typo3UserRepository
         $data['tstamp'] = (int)$data['tstamp'];
         $data['disable'] = (int)$data['disable'];
 
-        // Remove 'deleted' column for fe_users as it does not exist in that table
-        if ($table === 'fe_users' && isset($data['deleted'])) {
+        // Remove the 'deleted' column if the table does not have one (see TCA)
+        if (!isset($GLOBALS['TCA'][$table]['ctrl']['delete']) && isset($data['deleted'])) {
             unset($data['deleted']);
         }
 
@@ -236,8 +236,8 @@ class Typo3UserRepository
         $cleanData['tstamp'] = (int)$cleanData['tstamp'];
         $cleanData['disable'] = (int)$cleanData['disable'];
 
-        // Remove 'deleted' column for fe_users as it does not exist in that table
-        if ($table === 'fe_users' && isset($cleanData['deleted'])) {
+        // Remove the 'deleted' column if the table does not have one (see TCA)
+        if (!isset($GLOBALS['TCA'][$table]['ctrl']['delete']) && isset($cleanData['deleted'])) {
             unset($cleanData['deleted']);
         }
 

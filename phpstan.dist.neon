@@ -46,3 +46,13 @@ parameters:
             identifier: class.notFound
             message: '#TYPO3\\CMS\\Scheduler\\#'
             reportUnmatched: false
+        -
+            identifier: argument.type
+            message: '#TYPO3\\CMS\\Scheduler\\#'
+            reportUnmatched: false
+
+        # Fluid: RenderingContextInterface::getRequest()/hasAttribute() exist only in newer versions
+        -
+            identifier: function.alreadyNarrowedType
+            message: '#Call to function method_exists\(\) with TYPO3Fluid\\Fluid\\Core\\Rendering\\RenderingContextInterface and .hasAttribute.#'
+            reportUnmatched: false

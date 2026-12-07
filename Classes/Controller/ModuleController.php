@@ -654,7 +654,7 @@ class ModuleController extends ActionController
         }
 
         foreach ($ldapParentGroups as $parentDn) {
-            $typo3ParentGroup = Typo3GroupRepository::fetch($table, false, $pid, $parentDn);
+            $typo3ParentGroup = Typo3GroupRepository::fetch($table, 0, $pid, $parentDn);
 
             if (is_array($typo3ParentGroup[0])) {
                 if (!empty($typo3ParentGroup[0]['subgroup'])) {

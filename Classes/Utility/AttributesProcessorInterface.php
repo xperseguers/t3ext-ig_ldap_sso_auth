@@ -26,8 +26,8 @@ interface AttributesProcessorInterface
     /**
      * Post-processes the attributes of an LDAP entry.
      *
-     * @param resource $link LDAP link from ldap_connect()
-     * @param resource $entry LDAP entry from ldap_first_entry() or ldap_next_entry()
+     * @param \LDAP\Connection $link LDAP link from ldap_connect()
+     * @param \LDAP\ResultEntry $entry LDAP entry from ldap_first_entry() or ldap_next_entry()
      * @param array<int|string, mixed> $attributes LDAP attributes
      */
     public function processAttributes($link, $entry, array &$attributes): void;

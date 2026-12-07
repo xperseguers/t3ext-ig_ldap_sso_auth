@@ -46,7 +46,7 @@ class DataHandler
         string|int $id,
         array $fieldArray,
         \TYPO3\CMS\Core\DataHandling\DataHandler $pObj
-    ) {
+    ): void {
         if ($table !== 'tx_igldapssoauth_config') {
             // Early return
             return;

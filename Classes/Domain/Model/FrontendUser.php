@@ -84,10 +84,14 @@ class FrontendUser extends AbstractEntity
     /**
      * Called again with initialize object, as fetching an entity from the DB does not use the constructor
      */
-    public function initializeObject()
+    public function initializeObject(): void
     {
-        $this->usergroup = $this->usergroup ?? new ObjectStorage();
-        $this->image = $this->image ?? new ObjectStorage();
+        if (!$this->usergroup instanceof ObjectStorage) {
+            $this->usergroup = new ObjectStorage();
+        }
+        if (!$this->image instanceof ObjectStorage) {
+            $this->image = new ObjectStorage();
+        }
     }
 
     /**

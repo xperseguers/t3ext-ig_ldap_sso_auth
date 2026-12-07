@@ -293,6 +293,7 @@ class UserImportUtility
                         E_USER_DEPRECATED
                     );
 
+                    /** @var class-string<\Causal\IgLdapSsoAuth\Utility\ExtraDataProcessorInterface> $className */
                     /** @var \Causal\IgLdapSsoAuth\Utility\ExtraDataProcessorInterface $postProcessor */
                     $postProcessor = GeneralUtility::makeInstance($className);
                     if ($postProcessor instanceof \Causal\IgLdapSsoAuth\Utility\ExtraDataProcessorInterface) {

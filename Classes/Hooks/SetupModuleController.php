@@ -30,7 +30,7 @@ class SetupModuleController
      *
      * @param array<string, mixed> $params Parameters passed by reference
      */
-    public function preprocessData(array $params)
+    public function preprocessData(array $params): void
     {
         if (empty($GLOBALS['BE_USER']->user['tx_igldapssoauth_dn'])) {
             return;

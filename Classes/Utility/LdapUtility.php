@@ -66,19 +66,19 @@ class LdapUtility
 
     /**
      * LDAP Server Connection ID
-     * @var Connection
+     * @var Connection|null
      */
     protected $connection;
 
     /**
      * LDAP Server Search ID
-     * @var resource
+     * @var \LDAP\Result|false|null
      */
     protected $searchResult;
 
     /**
      * LDAP First Entry ID
-     * @var resource
+     * @var \LDAP\ResultEntry|false|null
      */
     protected $firstResultEntry;
 
@@ -167,7 +167,7 @@ class LdapUtility
         if (!$this->connection) {
             // This block should never be reached according to PHP documentation
             // but it was reported to be executed anyway, see https://forge.typo3.org/issues/81005
-            $this->connection = false;
+            $this->connection = null;
             $this->status['connect']['status'] = 'Could not connect to ldap server';
             return false;
         }
@@ -388,7 +388,7 @@ class LdapUtility
         }
 
         // No connection identifier (cid).
-        $this->status['search']['status'] = ldap_error($this->connection);
+        $this->status['search']['status'] = 'No LDAP connection';
         return false;
     }
 
@@ -428,6 +428,7 @@ class LdapUtility
                         E_USER_DEPRECATED
                     );
 
+                    /** @var class-string<\Causal\IgLdapSsoAuth\Utility\AttributesProcessorInterface> $className */
                     /** @var \Causal\IgLdapSsoAuth\Utility\AttributesProcessorInterface $postProcessor */
                     $postProcessor = GeneralUtility::makeInstance($className);
                     if ($postProcessor instanceof \Causal\IgLdapSsoAuth\Utility\AttributesProcessorInterface) {

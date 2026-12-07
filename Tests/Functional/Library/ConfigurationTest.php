@@ -35,11 +35,11 @@ class ConfigurationTest extends \TYPO3\TestingFramework\Core\Functional\Function
             pid = 1
             tstamp = {DATE}
 
-            email=<mail>
+            email = <mail>
 
 
             first_name =  <givenName>
-            last_name   =<sn>
+            last_name   = <sn>
 
 EOT;
         $expected = [

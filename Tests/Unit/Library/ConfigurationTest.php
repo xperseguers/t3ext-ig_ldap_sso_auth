@@ -15,9 +15,9 @@
 
 namespace Causal\IgLdapSsoAuth\Tests\Unit\Library;
 
+use Causal\IgLdapSsoAuth\Library\Configuration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use Causal\IgLdapSsoAuth\Library\Configuration;
 
 /**
  * Test cases for class \Causal\IgLdapSsoAuth\Library\Configuration.

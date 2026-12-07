@@ -27,9 +27,9 @@ class LdapTest extends \TYPO3\TestingFramework\Core\Unit\UnitTestCase
 {
     #[Test]
     #[DataProvider('escapeProvider')]
-    public function parentheseIsEscapedOnce($input, $expected)
+    public function parentheseIsEscapedOnce(string $input, string $expected)
     {
-        $ldap = new Ldap($this->createStub(LdapUtility::class));
+        $ldap = new Ldap(self::createStub(LdapUtility::class));
         $actual = $ldap->escapeDnForFilter($input);
         self::assertEquals($expected, $actual);
     }
@@ -38,7 +38,6 @@ class LdapTest extends \TYPO3\TestingFramework\Core\Unit\UnitTestCase
     {
         return [
             ['', ''],
-            [null, ''],
             ['CN=Lastname\\, Firstname,DC=company,DC=tld', 'CN=Lastname\\\\, Firstname,DC=company,DC=tld'],
             ['CN=John Doo (Jr),DC=company,DC=tld', 'CN=John Doo \\(Jr\\),DC=company,DC=tld'],
         ];

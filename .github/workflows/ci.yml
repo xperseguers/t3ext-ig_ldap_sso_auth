@@ -17,7 +17,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring
+          extensions: mbstring, ldap
           tools: composer
       - name: Get Composer Cache Directory
         id: composer-cache
@@ -27,9 +27,109 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
-          restore-keys: ${{ runner.os }}-composer-
+          key: ${{ runner.os }}-composer-cs--${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-cs-
       - name: Install composer dependencies
         run: composer update --no-progress --prefer-dist
       - name: Check code style
         run: composer cs
+
+  build:
+    name: PHP ${{ matrix.php-versions }} / TYPO3 ${{ matrix.typo3-versions }}
+    runs-on: ubuntu-latest
+    env:
+      # TYPO3 v12 (and older v13 patch releases) are flagged by security advisories,
+      # which would make Composer refuse to resolve them. We only test compatibility here.
+      COMPOSER_NO_SECURITY_BLOCKING: 1
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php-versions: '8.1'
+            typo3-versions: '^12'
+          - php-versions: '8.2'
+            typo3-versions: '^12'
+          - php-versions: '8.2'
+            typo3-versions: '^13'
+          - php-versions: '8.2'
+            typo3-versions: '^14'
+          - php-versions: '8.3'
+            typo3-versions: '^12'
+          - php-versions: '8.3'
+            typo3-versions: '^13'
+          - php-versions: '8.3'
+            typo3-versions: '^14'
+          - php-versions: '8.4'
+            typo3-versions: '^12'
+          - php-versions: '8.4'
+            typo3-versions: '^13'
+          - php-versions: '8.4'
+            typo3-versions: '^14'
+          - php-versions: '8.5'
+            typo3-versions: '^13'
+          - php-versions: '8.5'
+            typo3-versions: '^14'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Setup PHP version
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-versions }}
+          extensions: mbstring, ldap
+          tools: composer
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: |
+          echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      - name: Cache composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ matrix.php-versions }}-${{ matrix.typo3-versions }}--${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-${{ matrix.php-versions }}-${{ matrix.typo3-versions }}-
+      - name: Install composer dependencies
+        run: |
+          composer require typo3/cms-core="${{ matrix.typo3-versions }}" --with-all-dependencies --no-progress --prefer-dist --optimize-autoloader
+      - name: Run PHP linter
+        run: |
+          find . -type f -name '*.php' ! -path "./vendor/*" -print0 | xargs -0 -n1 -P4 php -l -n | (! grep -v "No syntax errors detected" )
+      - name: Run unit tests
+        run: |
+          vendor/bin/phpunit -c Tests/phpunit.xml.dist
+      - name: Run functional tests
+        run: |
+          vendor/bin/phpunit -c Tests/phpunit-functional.xml.dist
+        env:
+          typo3DatabaseDriver: pdo_sqlite
+
+  psr-4:
+    name: Verify PSR-4 namespace correctness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Setup PHP version
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, ldap
+          tools: composer
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: |
+          echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      - name: Cache composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-psr4--${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-psr4-
+      - name: Install composer dependencies
+        run: composer update --no-progress --prefer-dist --optimize-autoloader
+      - name: Verify PSR-4 namespace correctness
+        run: composer dumpautoload --optimize --strict-psr

@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the TYPO3 CMS project.
+ *
+ * It is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License, either version 2
+ * of the License, or any later version.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ * The TYPO3 project - inspiring people to share!
+ */
+
+namespace Causal\IgLdapSsoAuth\ViewHelpers;
+
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Imaging\IconFactory;
+use TYPO3\CMS\Core\Messaging\FlashMessage;
+use TYPO3\CMS\Core\Messaging\FlashMessageService;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Mvc\RequestInterface;
+use TYPO3\CMS\Extbase\Service\ExtensionService;
+use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
+
+/**
+ * Render a conf* View helper which renders the flash messages (if there are any).
+ *
+ * Largely inspired by @see \TYPO3\CMS\Fluid\ViewHelpers\FlashMessagesViewHelper
+ *
+ * @author     Xavier Perseguers <xavier@causal.ch>
+ */
+class FlashMessagesViewHelper extends AbstractViewHelper
+{
+    /**
+     * ViewHelper outputs HTML therefore output escaping has to be disabled
+     *
+     * @var bool
+     */
+    protected $escapeOutput = false;
+
+    protected static $classes = [
+        -2 /* notice  */ => 'notice',
+        -1 /* info    */ => 'info',
+        0 /* ok      */ => 'success',
+        1 /* warning */ => 'warning',
+        2 /* error   */ => 'danger',
+    ];
+
+    protected static $icons = [
+        -2 /* notice  */ => 'actions-lightbulb',
+        -1 /* info    */ => 'actions-info-circle',
+        0 /* ok      */ => 'actions-check-circle',
+        1 /* warning */ => 'actions-exclamation-triangle',
+        2 /* error   */ => 'actions-exclamation-circle',
+    ];
+
+    /**
+     * Initialize arguments
+     */
+    public function initializeArguments(): void
+    {
+        $this->registerArgument('queueIdentifier', 'string', 'Flash-message queue to use');
+        $this->registerArgument('as', 'string', 'The name of the current flashMessage variable for rendering inside');
+    }
+
+    /**
+     * Renders FlashMessages and flushes the FlashMessage queue
+     * Note: This disables the current page cache in order to prevent FlashMessage output
+     * from being cached.
+     *
+     * @return string
+     */
+    public function render(): string
+    {
+        $as = $this->arguments['as'];
+        $queueIdentifier = $this->arguments['queueIdentifier'] ?? null;
+
+        if ($queueIdentifier === null) {
+            if (
+                method_exists($this->renderingContext, 'getAttribute') &&
+                method_exists($this->renderingContext, 'hasAttribute')
+            ) {
+                $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class)
+                    ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
+                    : null;
+            } else {
+                $request = $this->renderingContext->getRequest();
+            }
+            if (!$request instanceof RequestInterface) {
+                // Throw if not an extbase request
+                throw new \RuntimeException(
+                    'ViewHelper f:flashMessages needs an extbase Request object to resolve the Queue identifier magically.'
+                    . ' When not in extbase context, set attribute "queueIdentifier".',
+                    1639821269
+                );
+            }
+            $extensionService = GeneralUtility::makeInstance(ExtensionService::class);
+            $pluginNamespace = $extensionService->getPluginNamespace($request->getControllerExtensionName(), $request->getPluginName());
+            $queueIdentifier = 'extbase.flashmessages.' . $pluginNamespace;
+        }
+
+        $flashMessageQueue = GeneralUtility::makeInstance(FlashMessageService::class)
+            ->getMessageQueueByIdentifier($queueIdentifier);
+
+        $flashMessages = $flashMessageQueue->getAllMessagesAndFlush();
+        if (count($flashMessages) === 0) {
+            return '';
+        }
+
+        if ($as === null) {
+            $out = [];
+            foreach ($flashMessages as $flashMessage) {
+                $out[] = static::renderFlashMessage($flashMessage);
+            }
+            return implode(LF, $out);
+        }
+        $templateVariableContainer = $this->renderingContext->getVariableProvider();
+        $templateVariableContainer->add($as, $flashMessages);
+        $content = $this->renderChildren();
+        $templateVariableContainer->remove($as);
+
+        return $content;
+    }
+
+    /**
+     * @param FlashMessage $flashMessage
+     * @return string
+     */
+    protected static function renderFlashMessage(FlashMessage $flashMessage): string
+    {
+        $severity = $flashMessage->getSeverity()->value;
+
+        $className = 'alert-' . static::$classes[$severity];
+
+        $messageTitle = $flashMessage->getTitle();
+        $markup = [];
+        $markup[] = '<div class="alert ' . $className . '">';
+        $markup[] = '    <div class="media">';
+        $markup[] = '        <div class="media-left">';
+
+        $typo3Version = (new \TYPO3\CMS\Core\Information\Typo3Version())->getMajorVersion();
+        $iconFactory = GeneralUtility::makeInstance(IconFactory::class);
+        $icon = $iconFactory->getIcon(
+            static::$icons[$severity],
+            $typo3Version >= 13
+                ? \TYPO3\CMS\Core\Imaging\IconSize::MEDIUM
+                : \TYPO3\CMS\Core\Imaging\Icon::SIZE_MEDIUM
+        );
+        $markup[] = '            ' . $icon;
+
+        $markup[] = '        </div>';
+        $markup[] = '        <div class="media-body">';
+        if (!empty($messageTitle)) {
+            $markup[] = '            <h4 class="alert-title">' . htmlspecialchars($messageTitle) . '</h4>';
+        }
+        $markup[] = '            <p class="alert-message">' . $flashMessage->getMessage() . '</p>';
+        $markup[] = '        </div>';
+        $markup[] = '    </div>';
+        $markup[] = '</div>';
+
+        return implode('', $markup);
+    }
+}

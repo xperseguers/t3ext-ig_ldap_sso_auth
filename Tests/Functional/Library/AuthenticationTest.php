@@ -18,6 +18,10 @@ namespace Causal\IgLdapSsoAuth\Tests\Functional\Library;
 use Causal\IgLdapSsoAuth\Library\Authentication;
 use Causal\IgLdapSsoAuth\Library\Configuration;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Frontend\ContentObject\RegisterStack;
 
 /**
  * Functional test cases for class \Causal\IgLdapSsoAuth\Library\Authentication.
@@ -43,6 +47,20 @@ class AuthenticationTest extends \TYPO3\TestingFramework\Core\Functional\Functio
     protected function setUp(): void
     {
         parent::setUp();
+
+        // TYPO3 v12 needs a site to bootstrap the lightweight frontend controller used for stdWrap
+        $sitePath = $this->instancePath . '/typo3conf/sites/test';
+        GeneralUtility::mkdir_deep($sitePath);
+        file_put_contents($sitePath . '/config.yaml', "rootPageId: 1\nbase: 'https://example.com/'\nlanguages:\n  -\n    languageId: 0\n    title: English\n    locale: en_US.UTF-8\n    base: /\n");
+
+        // Nested content objects (e.g., "split") require a PSR-7 request
+        $request = (new ServerRequest('https://example.com/', 'GET'))
+            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
+        if (class_exists(RegisterStack::class)) {
+            // TYPO3 v14+: "split" uses the register stack from the frontend request
+            $request = $request->withAttribute('frontend.register.stack', new RegisterStack());
+        }
+        $GLOBALS['TYPO3_REQUEST'] = $request;
 
         $this->ldapUserFixture = [
             'dn' => 'uid=newton,dc=example,dc=com',

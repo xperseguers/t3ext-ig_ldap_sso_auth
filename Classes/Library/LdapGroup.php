@@ -30,11 +30,11 @@ class LdapGroup
      *
      * @param string $baseDn
      * @param string $filter
-     * @param array $membership
-     * @param array $attributes
+     * @param array<int|string, string> $membership
+     * @param array<int, string> $attributes
      * @param bool $extendedCheck true if groups should be actively checked against LDAP server, false to check against baseDN solely
      * @param Ldap|null $ldapInstance
-     * @return array
+     * @return array<int|string, mixed>
      */
     public static function selectFromMembership(
         string $baseDn,
@@ -93,9 +93,9 @@ class LdapGroup
      * @param string $filter
      * @param string $userDn
      * @param string $userUid
-     * @param array $attributes
+     * @param array<int, string> $attributes
      * @param Ldap|null $ldapInstance
-     * @return array
+     * @return array<int|string, mixed>
      */
     public static function selectFromUser(
         string $baseDn,
@@ -119,9 +119,9 @@ class LdapGroup
     /**
      * Returns the membership information for a given user.
      *
-     * @param array $ldapUser
-     * @param array $mapping
-     * @return array|bool
+     * @param array<string, mixed> $ldapUser
+     * @param array<string, mixed> $mapping
+     * @return array<int|string, string>|bool
      */
     public static function getMembership(array $ldapUser = [], array $mapping = [])
     {

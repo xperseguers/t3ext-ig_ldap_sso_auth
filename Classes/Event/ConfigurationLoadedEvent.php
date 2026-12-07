@@ -21,6 +21,9 @@ use Causal\IgLdapSsoAuth\Domain\Model\Configuration;
 
 final class ConfigurationLoadedEvent
 {
+    /**
+     * @param array<Configuration> $configurationRecords
+     */
     public function __construct(
         private array $configurationRecords
     ) {}

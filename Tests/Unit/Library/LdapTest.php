@@ -15,27 +15,29 @@
 
 namespace Causal\IgLdapSsoAuth\Tests\Unit\Library;
 
+use Causal\IgLdapSsoAuth\Library\Ldap;
+use Causal\IgLdapSsoAuth\Utility\LdapUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+
 /**
  * Test cases for class \Causal\IgLdapSsoAuth\Library\Ldap.
  */
 class LdapTest extends \TYPO3\TestingFramework\Core\Unit\UnitTestCase
 {
-    /**
-     * @test
-     * @dataProvider escapeProvider
-     */
-    public function parentheseIsEscapedOnce($input, $expected)
+    #[Test]
+    #[DataProvider('escapeProvider')]
+    public function parentheseIsEscapedOnce(string $input, string $expected)
     {
-        $ldap = new \Causal\IgLdapSsoAuth\Library\Ldap();
+        $ldap = new Ldap(self::createStub(LdapUtility::class));
         $actual = $ldap->escapeDnForFilter($input);
         self::assertEquals($expected, $actual);
     }
 
-    public function escapeProvider()
+    public static function escapeProvider(): array
     {
         return [
             ['', ''],
-            [null, ''],
             ['CN=Lastname\\, Firstname,DC=company,DC=tld', 'CN=Lastname\\\\, Firstname,DC=company,DC=tld'],
             ['CN=John Doo (Jr),DC=company,DC=tld', 'CN=John Doo \\(Jr\\),DC=company,DC=tld'],
         ];

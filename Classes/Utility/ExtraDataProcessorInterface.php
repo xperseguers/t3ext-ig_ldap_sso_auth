@@ -27,7 +27,7 @@ interface ExtraDataProcessorInterface
      * Processes the extra data associated with the user record.
      *
      * @param string $table Name of the table into which the user was imported
-     * @param array $user User record with merged TYPO3/LDAP data
+     * @param array<string, mixed> $user User record with merged TYPO3/LDAP data
      */
     public function processExtraData(string $table, array $user): void;
 }

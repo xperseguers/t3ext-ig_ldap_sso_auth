@@ -19,6 +19,11 @@ namespace Causal\IgLdapSsoAuth\Event;
 
 final class AfterComputeUserGroupsEvent implements LdapEventInterface
 {
+    /**
+     * @param array<string, mixed> $ldapUser
+     * @param array<string, mixed> $configuration
+     * @param array<array<string, mixed>> $typo3Groups
+     */
     public function __construct(
         protected readonly array $ldapUser,
         protected readonly array $configuration,
@@ -27,7 +32,7 @@ final class AfterComputeUserGroupsEvent implements LdapEventInterface
     ) {}
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
     public function getLdapUser(): array
     {
@@ -35,7 +40,7 @@ final class AfterComputeUserGroupsEvent implements LdapEventInterface
     }
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
     public function getConfiguration(): array
     {
@@ -51,7 +56,7 @@ final class AfterComputeUserGroupsEvent implements LdapEventInterface
     }
 
     /**
-     * @return array
+     * @return array<array<string, mixed>>
      */
     public function getTypo3Groups(): array
     {
@@ -59,7 +64,7 @@ final class AfterComputeUserGroupsEvent implements LdapEventInterface
     }
 
     /**
-     * @param array $typo3Groups
+     * @param array<array<string, mixed>> $typo3Groups
      * @return $this
      */
     public function setTypo3Groups(array $typo3Groups): self

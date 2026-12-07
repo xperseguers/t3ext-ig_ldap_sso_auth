@@ -21,6 +21,9 @@ use LDAP\Connection;
 
 final class AttributesProcessingEvent implements LdapEventInterface
 {
+    /**
+     * @param array<int|string, mixed> $attributes
+     */
     public function __construct(
         protected readonly Connection $connection,
         protected readonly mixed /* resource */ $entry,
@@ -44,13 +47,16 @@ final class AttributesProcessingEvent implements LdapEventInterface
     }
 
     /**
-     * @return array
+     * @return array<int|string, mixed>
      */
     public function getAttributes(): array
     {
         return $this->attributes;
     }
 
+    /**
+     * @param array<int|string, mixed> $attributes
+     */
     public function setAttributes(array $attributes): self
     {
         $this->attributes = $attributes;

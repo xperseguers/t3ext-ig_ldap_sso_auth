@@ -57,7 +57,7 @@ class ConfigurationTableViewHelper extends \TYPO3Fluid\Fluid\Core\ViewHelper\Abs
     /**
      * Renders a configuration table.
      *
-     * @param array|string $data
+     * @param array<string, mixed>|string $data
      * @param bool $humanKeyNames
      * @param int $depth
      * @param bool &$hasError
@@ -112,7 +112,7 @@ class ConfigurationTableViewHelper extends \TYPO3Fluid\Fluid\Core\ViewHelper\Abs
             return sprintf('<td>%s</td>', $this->renderTable($value, false, $depth + 1, $hasError));
         }
 
-        /** @var \TYPO3\CMS\Core\Imaging\IconFactory $iconFactory */
+        /** @var \TYPO3\CMS\Core\Imaging\IconFactory|null $iconFactory */
         static $iconFactory = null;
         if ($iconFactory === null) {
             $iconFactory = GeneralUtility::makeInstance(\TYPO3\CMS\Core\Imaging\IconFactory::class);
@@ -159,7 +159,7 @@ class ConfigurationTableViewHelper extends \TYPO3Fluid\Fluid\Core\ViewHelper\Abs
             $options = [
                 'title' => 'id=' . $value->getUid(),
             ];
-            /** @var \Causal\IgLdapSsoAuth\Hooks\IconFactory $iconFactoryHook */
+            /** @var \Causal\IgLdapSsoAuth\Hooks\IconFactory|null $iconFactoryHook */
             static $iconFactoryHook = null;
             if ($iconFactoryHook === null) {
                 $iconFactoryHook = GeneralUtility::makeInstance(\Causal\IgLdapSsoAuth\Hooks\IconFactory::class);
@@ -194,7 +194,7 @@ class ConfigurationTableViewHelper extends \TYPO3Fluid\Fluid\Core\ViewHelper\Abs
      * Translates a label.
      *
      * @param string $id
-     * @param array|null $arguments
+     * @param array<int|string, mixed>|null $arguments
      * @return string|null
      */
     protected function translate(string $id, ?array $arguments = null): ?string

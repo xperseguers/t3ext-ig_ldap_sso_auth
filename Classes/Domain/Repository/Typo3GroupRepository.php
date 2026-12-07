@@ -37,7 +37,7 @@ class Typo3GroupRepository
      * Creates a fresh BE/FE group record.
      *
      * @param string $table Either 'be_groups' or 'fe_groups'
-     * @return array
+     * @return array<string, mixed>
      * @throws InvalidUserGroupTableException
      */
     public static function create(string $table): array
@@ -71,6 +71,8 @@ class Typo3GroupRepository
      * @param int|null $pid
      * @param string $dn
      * @param string $groupName
+     *
+     * @return list<array<string, mixed>>
      */
     public static function fetch(
         string $table,
@@ -121,8 +123,8 @@ class Typo3GroupRepository
      * with all columns.
      *
      * @param string $table Either 'be_groups' or 'fe_groups'
-     * @param array $data
-     * @return array The new record
+     * @param array<string, mixed> $data
+     * @return array<string, mixed> The new record
      * @throws InvalidUserGroupTableException
      */
     public static function add(string $table, array $data = []): array
@@ -158,7 +160,7 @@ class Typo3GroupRepository
      * Updates a BE/FE group in the database and returns a success flag.
      *
      * @param string $table Either 'be_groups' or 'fe_groups'
-     * @param array $data
+     * @param array<string, mixed> $data
      * @return bool true on success, otherwise false
      * @throws InvalidUserGroupTableException
      */

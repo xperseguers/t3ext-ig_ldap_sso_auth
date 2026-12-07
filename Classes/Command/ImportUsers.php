@@ -19,6 +19,7 @@ namespace Causal\IgLdapSsoAuth\Command;
 
 use Causal\IgLdapSsoAuth\Domain\Model\Configuration;
 use Causal\IgLdapSsoAuth\Domain\Repository\ConfigurationRepository;
+use Causal\IgLdapSsoAuth\Exception\ImportUsersException;
 use Causal\IgLdapSsoAuth\Library\Authentication;
 use Causal\IgLdapSsoAuth\Library\Ldap;
 use Causal\IgLdapSsoAuth\Utility\UserImportUtility;
@@ -35,6 +36,9 @@ class ImportUsers extends Command
 {
     protected SymfonyStyle $io;
 
+    /**
+     * @var array<string, mixed>
+     */
     protected array $options;
 
     protected Configuration $configuration;
@@ -208,7 +212,7 @@ class ImportUsers extends Command
     /**
      * @param Ldap $ldapInstance
      * @param UserImportUtility $importUtility
-     * @param array $ldapUsers
+     * @param array<array<string, mixed>> $ldapUsers
      * @throws \Causal\IgLdapSsoAuth\Exception\ImportUsersException
      */
     protected function importUsers(

@@ -33,6 +33,8 @@ class UserImportUtility
 {
     /**
      * Selected LDAP configuration.
+     *
+     * @var array<string, mixed>
      */
     protected readonly array $configuration;
 
@@ -139,7 +141,7 @@ class UserImportUtility
      *
      * @param bool $continueLastSearch
      * @param Ldap|null $ldapInstance
-     * @return array
+     * @return array<array<string, mixed>>
      */
     public function fetchLdapUsers(bool $continueLastSearch = false, ?Ldap $ldapInstance = null): array
     {
@@ -193,8 +195,8 @@ class UserImportUtility
     /**
      * Fetches all existing TYPO3 users related to the given LDAP/AD users.
      *
-     * @param array $ldapUsers List of LDAP/AD users
-     * @return array
+     * @param array<array<string, mixed>> $ldapUsers List of LDAP/AD users
+     * @return array<array<string, mixed>>
      */
     public function fetchTypo3Users(array $ldapUsers): array
     {
@@ -214,11 +216,11 @@ class UserImportUtility
     /**
      * Imports a given user to the TYPO3 database.
      *
-     * @param array $user Local user information
-     * @param array $ldapUser LDAP user information
+     * @param array<string, mixed> $user Local user information
+     * @param array<string, mixed> $ldapUser LDAP user information
      * @param string $restoreBehavior How to restore users (only for update)
      * @param string $disableField
-     * @return array Modified user data
+     * @return array<string, mixed> Modified user data
      * @throws ImportUsersException
      */
     public function import(
@@ -314,7 +316,7 @@ class UserImportUtility
     /**
      * Returns the current configuration.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getConfiguration(): array
     {

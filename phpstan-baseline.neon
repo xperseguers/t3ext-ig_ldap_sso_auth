@@ -1,0 +1,217 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#2 \$uid of static method Causal\\IgLdapSsoAuth\\Domain\\Repository\\Typo3GroupRepository\:\:fetch\(\) expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Controller/ModuleController.php
+
+		-
+			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:getImage\(\) has invalid return type Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Domain/Model/FrontendUser.php
+
+		-
+			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:initializeObject\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Classes/Domain/Model/FrontendUser.php
+
+		-
+			message: '#^Parameter \$image of method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setImage\(\) has invalid type Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Domain/Model/FrontendUser.php
+
+		-
+			message: '#^Property Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:\$image \(TYPO3\\CMS\\Extbase\\Persistence\\ObjectStorage\<Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: Classes/Domain/Model/FrontendUser.php
+
+		-
+			message: '#^Property Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:\$image has unknown class Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: Classes/Domain/Model/FrontendUser.php
+
+		-
+			message: '#^Property Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:\$usergroup \(TYPO3\\CMS\\Extbase\\Persistence\\ObjectStorage\<Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUserGroup\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: Classes/Domain/Model/FrontendUser.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method TYPO3\\CMS\\Core\\Utility\\GeneralUtility\:\:makeInstance\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: Classes/Domain/Repository/AbstractUserGroupRepository.php
+
+		-
+			message: '#^Class Causal\\IgLdapSsoAuth\\Event\\UserAddedEvent constructor invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: Classes/Domain/Repository/Typo3UserRepository.php
+
+		-
+			message: '#^Class Causal\\IgLdapSsoAuth\\Event\\UserUpdatedEvent constructor invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: Classes/Domain/Repository/Typo3UserRepository.php
+
+		-
+			message: '#^Method Causal\\IgLdapSsoAuth\\Hooks\\DataHandler\:\:processDatamap_afterDatabaseOperations\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Classes/Hooks/DataHandler.php
+
+		-
+			message: '#^Method Causal\\IgLdapSsoAuth\\Hooks\\SetupModuleController\:\:preprocessData\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Classes/Hooks/SetupModuleController.php
+
+		-
+			message: '#^Call to an undefined method Causal\\IgLdapSsoAuth\\Event\\LdapEventInterface\:\:getTypo3Groups\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Classes/Library/Authentication.php
+
+		-
+			message: '#^Method Causal\\IgLdapSsoAuth\\Library\\Authentication\:\:setAuthenticationService\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: Classes/Library/Authentication.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: Classes/Library/Authentication.php
+
+		-
+			message: '#^Static property Causal\\IgLdapSsoAuth\\Library\\Authentication\:\:\$authenticationService \(Causal\\IgLdapSsoAuth\\Service\\AuthenticationService\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: Classes/Library/Authentication.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method TYPO3\\CMS\\Core\\Utility\\GeneralUtility\:\:makeInstance\(\)$#'
+			identifier: argument.templateType
+			count: 2
+			path: Classes/Library/Authentication.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: Classes/Library/Ldap.php
+
+		-
+			message: '#^Unsafe access to private property Causal\\IgLdapSsoAuth\\Library\\Ldap\:\:\$instances through static\:\:\.$#'
+			identifier: staticClassAccess.privateProperty
+			count: 4
+			path: Classes/Library/Ldap.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: Classes/Service/AuthenticationService.php
+
+		-
+			message: '#^Parameter \#1 \$task of method Causal\\IgLdapSsoAuth\\Update\\MigrateSchedulerTasks\:\:saveTask\(\) expects TYPO3\\CMS\\Scheduler\\Task\\AbstractTask, TYPO3\\CMS\\Scheduler\\Task\\ExecuteSchedulableCommandTask given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Classes/Update/MigrateSchedulerTasks.php
+
+		-
+			message: '#^Call to an undefined method Causal\\IgLdapSsoAuth\\Event\\LdapEventInterface\:\:getAttributes\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Parameter \#1 \$link of method Causal\\IgLdapSsoAuth\\Utility\\AttributesProcessorInterface\:\:processAttributes\(\) expects resource, LDAP\\Connection given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Parameter \#2 \$entry of function ldap_get_attributes expects LDAP\\ResultEntry, resource given\.$#'
+			identifier: argument.type
+			count: 2
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Parameter \#2 \$entry of function ldap_get_dn expects LDAP\\ResultEntry, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Parameter \#2 \$entry of method Causal\\IgLdapSsoAuth\\Utility\\AttributesProcessorInterface\:\:processAttributes\(\) expects resource, LDAP\\ResultEntry given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Parameter \#2 \$result of function ldap_first_entry expects LDAP\\Result, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Parameter \#2 \$result of function ldap_parse_result expects LDAP\\Result, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Property Causal\\IgLdapSsoAuth\\Utility\\LdapUtility\:\:\$connection \(LDAP\\Connection\) does not accept false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Property Causal\\IgLdapSsoAuth\\Utility\\LdapUtility\:\:\$connection \(LDAP\\Connection\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Property Causal\\IgLdapSsoAuth\\Utility\\LdapUtility\:\:\$firstResultEntry \(resource\) does not accept LDAP\\ResultEntry\|false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Property Causal\\IgLdapSsoAuth\\Utility\\LdapUtility\:\:\$searchResult \(resource\) does not accept array\|LDAP\\Result\|false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method TYPO3\\CMS\\Core\\Utility\\GeneralUtility\:\:makeInstance\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: Classes/Utility/LdapUtility.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to static method TYPO3\\CMS\\Core\\Utility\\GeneralUtility\:\:makeInstance\(\)$#'
+			identifier: argument.templateType
+			count: 1
+			path: Classes/Utility/UserImportUtility.php
+
+		-
+			message: '#^Call to an undefined method TYPO3\\CMS\\Extbase\\DomainObject\\AbstractEntity\:\:getTitle\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: Classes/ViewHelpers/ConfigurationTableViewHelper.php
+
+		-
+			message: '#^Call to function method_exists\(\) with TYPO3Fluid\\Fluid\\Core\\Rendering\\RenderingContextInterface and ''hasAttribute'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: Classes/ViewHelpers/FlashMessagesViewHelper.php

@@ -120,7 +120,7 @@ class BackendUserGroup extends AbstractEntity
     /**
      * Setter for the sub groups
      *
-     * @param \TYPO3\CMS\Extbase\Persistence\ObjectStorage $subGroups
+     * @param \TYPO3\CMS\Extbase\Persistence\ObjectStorage<BackendUserGroup> $subGroups
      * @return $this
      */
     public function setSubGroups(ObjectStorage $subGroups): self
@@ -168,7 +168,7 @@ class BackendUserGroup extends AbstractEntity
     /**
      * Getter of sub groups
      *
-     * @return \TYPO3\CMS\Extbase\Persistence\ObjectStorage
+     * @return \TYPO3\CMS\Extbase\Persistence\ObjectStorage<BackendUserGroup>
      */
     public function getSubGroups(): ObjectStorage
     {

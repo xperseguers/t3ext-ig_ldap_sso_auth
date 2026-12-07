@@ -27,8 +27,8 @@ interface GetGroupsProcessorInterface
      * Post-processes the groups of a user
      *
      * @param string $groupTable Table name of the group table
-     * @param array $ldapUser Full ldap data of the currently processed user
-     * @param array $userGroups User groups as they have been determined before hitting this function
+     * @param array<string, mixed> $ldapUser Full ldap data of the currently processed user
+     * @param array<array<string, mixed>> $userGroups User groups as they have been determined before hitting this function
      */
     public function getUserGroups(string $groupTable, array $ldapUser, array &$userGroups): void;
 }

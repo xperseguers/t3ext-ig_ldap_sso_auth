@@ -42,7 +42,7 @@ class Typo3UserRepository
      * Creates a fresh BE/FE user record.
      *
      * @param string $table Either 'be_users' or 'fe_users'
-     * @return array
+     * @return array<string, mixed>
      * @throws InvalidUserTableException
      */
     public static function create(string $table): array
@@ -80,7 +80,7 @@ class Typo3UserRepository
      * @param int|null $pid
      * @param string $username
      * @param string $dn
-     * @return array Array of user records
+     * @return list<array<string, mixed>> Array of user records
      * @throws InvalidUserTableException
      */
     public static function fetch(
@@ -169,9 +169,9 @@ class Typo3UserRepository
      * with all columns.
      *
      * @param string $table Either 'be_users' or 'fe_users'
-     * @param array $data
-     * @param array|null $extraData
-     * @return array The new record
+     * @param array<string, mixed> $data
+     * @param array<string, mixed>|null $extraData
+     * @return array<string, mixed> The new record
      * @throws InvalidUserTableException
      */
     public static function add(string $table, array $data = [], ?array $extraData = null): array
@@ -219,8 +219,8 @@ class Typo3UserRepository
      * Updates a BE/FE user in the database and returns a success flag.
      *
      * @param string $table Either 'be_users' or 'fe_users'
-     * @param array $data
-     * @param array|null $extraData
+     * @param array<string, mixed> $data
+     * @param array<string, mixed>|null $extraData
      * @return bool true on success, otherwise false
      * @throws InvalidUserTableException
      */
@@ -362,10 +362,10 @@ class Typo3UserRepository
     /**
      * Sets the user groups for a given TYPO3 user.
      *
-     * @param array $typo3User
-     * @param array $typo3Groups
+     * @param array<string, mixed> $typo3User
+     * @param array<array<string, mixed>> $typo3Groups
      * @param string $table The TYPO3 table holding the user groups
-     * @return array
+     * @return array<string, mixed>
      */
     public static function setUserGroups(array $typo3User, array $typo3Groups, string $table): array
     {

@@ -46,8 +46,10 @@ class ConfigurationRepository
      */
     protected $fetchDisabledRecords = false;
 
-    /*
-     * @var array Extension configuration for supporting reading LDAP configuration from there
+    /**
+     * Extension configuration for supporting reading LDAP configuration from there
+     *
+     * @var array<string, mixed>
      */
     protected $config = [];
 
@@ -83,11 +85,17 @@ class ConfigurationRepository
         return $this->hydrateConfigurations($rows);
     }
 
+    /**
+     * @return array<Configuration>
+     */
     public function findByFrontendAuthentication(): array
     {
         return $this->findByUsersBaseDnField($this->frontendUsersBaseDnField);
     }
 
+    /**
+     * @return array<Configuration>
+     */
     public function findByBackendAuthentication(): array
     {
         return $this->findByUsersBaseDnField($this->backendUsersBaseDnField);
@@ -139,6 +147,9 @@ class ConfigurationRepository
         return $this;
     }
 
+    /**
+     * @return array<Configuration>
+     */
     protected function findByUsersBaseDnField(string $usersBaseDnField): array
     {
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
@@ -160,6 +171,11 @@ class ConfigurationRepository
         return $this->hydrateConfigurations($rows);
     }
 
+    /**
+     * @param array<array<string, mixed>> $rows
+     *
+     * @return array<Configuration>
+     */
     protected function hydrateConfigurations(array $rows): array
     {
         $configurations = [];
@@ -181,7 +197,7 @@ class ConfigurationRepository
      * Sets the given properties on the object.
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration $object The object to set properties on
-     * @param array $row
+     * @param array<string, mixed> $row
      * @return $this
      */
     protected function thawProperties(Configuration $object, array $row): self

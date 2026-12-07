@@ -21,7 +21,7 @@ final class UserAddedEvent implements LdapEventInterface
 {
     /**
      * @param string $table
-     * @param array $data
+     * @param array<string, mixed> $data
      */
     public function __construct(
         protected readonly string $table,
@@ -37,7 +37,7 @@ final class UserAddedEvent implements LdapEventInterface
     }
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
     public function getData(): array
     {

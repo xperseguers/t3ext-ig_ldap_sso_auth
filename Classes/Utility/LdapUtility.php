@@ -84,7 +84,7 @@ class LdapUtility
 
     /**
      * LDAP server status
-     * @var array
+     * @var array<string, mixed>
      */
     protected array $status = [];
 
@@ -235,7 +235,7 @@ class LdapUtility
      * Binds to the LDAP server.
      *
      * @param string|null $dn
-     * @param string|nul $password
+     * @param string|null $password
      * @return bool true if bind succeeded
      */
     public function bind(
@@ -320,7 +320,7 @@ class LdapUtility
      *
      * @param string|null $baseDn
      * @param string|null $filter
-     * @param array $attributes
+     * @param array<int, string> $attributes
      * @param bool $attributesOnly
      * @param int $sizeLimit
      * @param int $timeLimit
@@ -396,7 +396,7 @@ class LdapUtility
      * Returns up to MAX_ENTRIES (500) LDAP entries corresponding to a filter prepared by a call to
      * @see search().
      *
-     * @return array
+     * @return array<string, mixed>
      * @throws \RuntimeException
      */
     public function getEntries(): array
@@ -524,7 +524,7 @@ class LdapUtility
     /**
      * Returns the attributes.
      *
-     * @return array
+     * @return array<int, string>
      */
     public function getAttributes(): array
     {
@@ -538,7 +538,7 @@ class LdapUtility
     /**
      * Returns the LDAP status.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getStatus(): array
     {

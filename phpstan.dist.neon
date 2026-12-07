@@ -1,0 +1,48 @@
+includes:
+    # Baseline of pre-existing errors: new code must be clean, the backlog
+    # can be burned down over time. Regenerate with:
+    #   composer stan -- --generate-baseline phpstan-baseline.neon
+    - phpstan-baseline.neon
+
+parameters:
+    phpVersion: 80100
+    level: 6
+    paths:
+        - Classes/
+    treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # The extension supports TYPO3 v12, v13 and v14 from a single code base, but
+        # PHPStan only sees the version Composer resolved. Compatibility code for the
+        # other versions is therefore reported as "not found". These rules are ignored
+        # in every environment (reportUnmatched: false) so that the results, and the
+        # baseline, stay identical across the CI matrix.
+
+        # Constants defined by the TYPO3 bootstrap
+        -
+            identifier: constant.notFound
+            message: '#^Constant LF not found\.$#'
+            reportUnmatched: false
+
+        # Classes/constants removed in TYPO3 v13/v14 (still used for v12/v13)
+        -
+            identifier: class.notFound
+            message: '#TYPO3\\CMS\\(Fluid\\View\\StandaloneView|Frontend\\Controller\\TypoScriptFrontendController|Core\\TypoScript\\Parser\\TypoScriptParser)#'
+            reportUnmatched: false
+        -
+            identifier: classConstant.notFound
+            message: '#TYPO3\\CMS\\Core\\Imaging\\Icon::SIZE_[A-Z]+#'
+            reportUnmatched: false
+        -
+            identifier: arguments.count
+            message: '#Connection::lastInsertId\(\) invoked with 1 parameter#'
+            reportUnmatched: false
+        -
+            identifier: method.notFound
+            message: '#RenderingContextInterface::getRequest\(\)#'
+            reportUnmatched: false
+
+        # EXT:scheduler is an optional dependency (update wizard only)
+        -
+            identifier: class.notFound
+            message: '#TYPO3\\CMS\\Scheduler\\#'
+            reportUnmatched: false

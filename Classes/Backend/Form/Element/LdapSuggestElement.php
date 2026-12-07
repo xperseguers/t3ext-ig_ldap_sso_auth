@@ -36,7 +36,7 @@ class LdapSuggestElement extends AbstractFormElement
     /**
      * Renders a suggestion for the mapping.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function render(): array
     {

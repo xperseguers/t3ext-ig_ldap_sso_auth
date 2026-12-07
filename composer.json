@@ -32,8 +32,9 @@
   "require-dev": {
     "friendsofphp/php-cs-fixer": "~3.95.10",
     "phpstan/phpstan": "2.1.51",
-    "phpunit/phpunit": "^12.5",
-    "rector/rector": "2.4.2"
+    "phpunit/phpunit": "^10.5 || ^11.2.5 || ^12.5",
+    "rector/rector": "2.4.2",
+    "typo3/testing-framework": "^8.3 || ^9.2"
   },
   "autoload": {
     "psr-4": {
@@ -65,12 +66,19 @@
     ],
     "csfix": [
       "./vendor/bin/php-cs-fixer fix -v --config .php-cs-fixer.php"
+    ],
+    "test": [
+      "./vendor/bin/phpunit -c Tests/phpunit.xml.dist"
+    ],
+    "stan": [
+      "./vendor/bin/phpstan analyse --memory-limit=1G"
     ]
   },
   "config": {
     "allow-plugins": {
       "typo3/cms-composer-installers": true,
       "typo3/class-alias-loader": true
-    }
+    },
+    "sort-packages": true
   }
 }

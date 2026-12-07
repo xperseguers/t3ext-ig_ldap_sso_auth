@@ -37,7 +37,7 @@ class DataHandler
      * @param string $operation
      * @param string $table
      * @param string|int $id
-     * @param array $fieldArray
+     * @param array<string, mixed> $fieldArray
      * @param \TYPO3\CMS\Core\DataHandling\DataHandler $pObj
      */
     public function processDatamap_afterDatabaseOperations(

@@ -42,6 +42,9 @@ class FlashMessagesViewHelper extends AbstractViewHelper
      */
     protected $escapeOutput = false;
 
+    /**
+     * @var array<int, string>
+     */
     protected static $classes = [
         -2 /* notice  */ => 'notice',
         -1 /* info    */ => 'info',
@@ -50,6 +53,9 @@ class FlashMessagesViewHelper extends AbstractViewHelper
         2 /* error   */ => 'danger',
     ];
 
+    /**
+     * @var array<int, string>
+     */
     protected static $icons = [
         -2 /* notice  */ => 'actions-lightbulb',
         -1 /* info    */ => 'actions-info-circle',

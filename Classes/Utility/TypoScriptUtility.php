@@ -32,7 +32,7 @@ class TypoScriptUtility
      * Loads and parses TypoScript from a string.
      *
      * @param string|null $typoScript
-     * @return array
+     * @return array<string, mixed>
      */
     public static function loadTypoScript(?string $typoScript): array
     {
@@ -54,7 +54,7 @@ class TypoScriptUtility
      */
     protected static function getTypoScriptParser(): TypoScriptParser
     {
-        /** @var TypoScriptParser $typoScriptParser */
+        /** @var TypoScriptParser|null $typoScriptParser */
         static $typoScriptParser = null;
 
         if ($typoScriptParser === null) {
@@ -74,7 +74,7 @@ class TypoScriptUtility
      */
     protected static function getTypoScriptStringFactory(): TypoScriptStringFactory
     {
-        /** @var TypoScriptStringFactory $typoScriptStringFactory */
+        /** @var TypoScriptStringFactory|null $typoScriptStringFactory */
         static $typoScriptStringFactory = null;
 
         if ($typoScriptStringFactory === null) {

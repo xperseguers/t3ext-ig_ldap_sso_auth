@@ -630,7 +630,7 @@ class ModuleController extends ActionController
     /**
      * Sets the parent groups for a given TYPO3 user group record.
      *
-     * @param array $ldapParentGroups
+     * @param array<int, string> $ldapParentGroups
      * @param string $fieldParent
      * @param int $childUid
      * @param int $pid
@@ -714,7 +714,7 @@ class ModuleController extends ActionController
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration
      * @param string $mode
-     * @return array
+     * @return array<array<string, mixed>>
      */
     protected function getAvailableUsers(
         \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration,
@@ -792,7 +792,7 @@ class ModuleController extends ActionController
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration
      * @param string $mode
-     * @return array
+     * @return array<array<string, mixed>>
      */
     protected function getAvailableUserGroups(
         \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration,
@@ -973,7 +973,7 @@ class ModuleController extends ActionController
      * Translates a label.
      *
      * @param string $id
-     * @param array|null $arguments
+     * @param array<int|string, mixed>|null $arguments
      * @return string
      */
     protected function translate(string $id, ?array $arguments = null): string
@@ -1000,7 +1000,7 @@ class ModuleController extends ActionController
     /**
      * Sort recursively an array by keys using a user-defined comparison function.
      *
-     * @param array $array The input array
+     * @param array<string, mixed> $array The input array
      * @param callable $key_compare_func The comparison function must return an integer less than, equal to, or greater than zero if the first argument is considered to be respectively less than, equal to, or greater than the second
      * @return bool Returns true on success or false on failure
      */

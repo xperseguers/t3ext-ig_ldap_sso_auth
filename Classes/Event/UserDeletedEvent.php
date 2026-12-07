@@ -21,7 +21,7 @@ final class UserDeletedEvent implements LdapEventInterface
 {
     /**
      * @param string $table
-     * @param array $data
+     * @param int $configurationUid
      */
     public function __construct(
         protected readonly string $table,

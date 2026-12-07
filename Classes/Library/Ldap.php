@@ -32,6 +32,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 #[Autoconfigure(shared: false)]
 class Ldap
 {
+    /**
+     * @var array<string, Ldap>
+     */
     private static array $instances = [];
 
     /**
@@ -71,7 +74,7 @@ class Ldap
     /**
      * Initializes a connection to the LDAP server.
      *
-     * @param array $config
+     * @param array<string, mixed> $config
      * @return bool
      * @throws \Causal\IgLdapSsoAuth\Exception\UnresolvedPhpDependencyException when LDAP extension for PHP is not available
      */
@@ -174,7 +177,7 @@ class Ldap
         // If user found on ldap server.
         if ($this->ldapUtility->search(
             $baseDn,
-            str_replace('{USERNAME}', ldap_escape($username, '', LDAP_ESCAPE_FILTER), $filter),
+            str_replace('{USERNAME}', ldap_escape((string)$username, '', LDAP_ESCAPE_FILTER), $filter),
             ['dn']
         )) {
             // Validate with password.
@@ -221,11 +224,11 @@ class Ldap
      *
      * @param string|null $baseDn
      * @param string|null $filter
-     * @param array $attributes
+     * @param array<int, string> $attributes
      * @param bool $firstEntry
      * @param int $limit
      * @param bool $continueLastSearch
-     * @return array
+     * @return array<int|string, mixed>
      */
     public function search(
         ?string $baseDn = null,
@@ -275,7 +278,7 @@ class Ldap
     /**
      * Returns the LDAP status.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getStatus(): array
     {
@@ -328,7 +331,7 @@ class Ldap
      */
     protected static function getLogger(): LoggerInterface
     {
-        /** @var \TYPO3\CMS\Core\Log\Logger $logger */
+        /** @var \TYPO3\CMS\Core\Log\Logger|null $logger */
         static $logger = null;
 
         if ($logger === null) {

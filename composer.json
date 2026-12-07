@@ -69,6 +69,9 @@
     ],
     "test": [
       "./vendor/bin/phpunit -c Tests/phpunit.xml.dist"
+    ],
+    "stan": [
+      "./vendor/bin/phpstan analyse --memory-limit=1G"
     ]
   },
   "config": {

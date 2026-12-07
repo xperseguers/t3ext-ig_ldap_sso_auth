@@ -34,6 +34,35 @@ jobs:
       - name: Check code style
         run: composer cs
 
+  phpstan:
+    name: Static analysis (PHPStan)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Setup PHP version
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, ldap
+          tools: composer
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: |
+          echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      - name: Cache composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-stan-${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-stan-
+      - name: Install composer dependencies
+        run: composer update --no-progress --prefer-dist
+      - name: Run PHPStan
+        run: composer stan
+
   build:
     name: PHP ${{ matrix.php-versions }} / TYPO3 ${{ matrix.typo3-versions }}
     runs-on: ubuntu-latest

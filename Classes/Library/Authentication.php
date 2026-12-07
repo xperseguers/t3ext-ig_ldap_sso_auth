@@ -258,8 +258,9 @@ class Authentication
                 $typo3_user['endtime'] = $GLOBALS['EXEC_TIME'];
                 static::getLogger()->debug('User record has been deleted because she has no associated TYPO3 groups.', $typo3_user);
             }
-            // Delete user if no LDAP groups found.
-            if (Configuration::getValue('DeleteUserIfNoLDAPGroups') && !$ldapGroups) {
+            // Delete user if no LDAP groups found. The directory must have answered with an empty
+            // result: if the search itself failed, the user is kept to be safe (e.g., temporary error)
+            if (Configuration::getValue('DeleteUserIfNoLDAPGroups') && ($ldapGroups['count'] ?? null) === 0) {
                 $typo3_user['deleted'] = 1;
                 $typo3_user['endtime'] = $GLOBALS['EXEC_TIME'];
                 static::getLogger()->debug('User record has been deleted because she has no LDAP groups.', $typo3_user);

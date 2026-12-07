@@ -1,0 +1,138 @@
+<?php
+
+/*
+ * This file is part of the TYPO3 CMS project.
+ *
+ * It is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License, either version 2
+ * of the License, or any later version.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ * The TYPO3 project - inspiring people to share!
+ */
+
+namespace Causal\IgLdapSsoAuth\Tests\Functional\Library;
+
+use Causal\IgLdapSsoAuth\Library\Authentication;
+use Causal\IgLdapSsoAuth\Tests\Functional\AbstractLdapFunctionalTestCase;
+use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+/**
+ * Functional test cases for the handling of groups when authenticating with
+ * \Causal\IgLdapSsoAuth\Library\Authentication, against an in-memory directory.
+ */
+class AuthenticationLdapGroupsTest extends AbstractLdapFunctionalTestCase
+{
+    private const GROUP_CONFIGURATION = [
+        'fe_groups_basedn' => 'ou=groups,dc=example,dc=com',
+        'fe_groups_filter' => '(&(objectClass=groupOfNames)(member={USERDN}))',
+        'fe_groups_mapping' => "pid = 0\ntitle = <cn>",
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->directory
+            ->addEntry(['dn' => 'uid=newton,ou=people,dc=example,dc=com', 'cn' => 'Isaac Newton', 'sn' => 'Newton', 'mail' => 'newton@example.com', 'userPassword' => 'gravity'])
+            ->addEntry(['dn' => 'uid=einstein,ou=people,dc=example,dc=com', 'cn' => 'Albert Einstein', 'sn' => 'Einstein', 'mail' => 'einstein@example.com', 'userPassword' => 'relativity'])
+            ->addEntry([
+                'dn' => 'cn=scientists,ou=groups,dc=example,dc=com',
+                'objectClass' => 'groupOfNames',
+                'member' => ['uid=newton,ou=people,dc=example,dc=com', 'uid=einstein,ou=people,dc=example,dc=com'],
+            ])
+            ->addEntry([
+                'dn' => 'cn=staff,ou=groups,dc=example,dc=com',
+                'objectClass' => 'groupOfNames',
+                'member' => ['uid=einstein,ou=people,dc=example,dc=com'],
+            ]);
+
+        $this->createAuthenticationService();
+    }
+
+    #[Test]
+    public function groupsOfTheUserAreCreatedAndAssigned(): void
+    {
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'), Authentication::getLastAuthenticationDiagnostic());
+
+        $scientists = $this->fetchRecord('fe_groups', 'scientists');
+        $staff = $this->fetchRecord('fe_groups', 'staff');
+        self::assertIsArray($scientists);
+        self::assertIsArray($staff);
+        self::assertSame('cn=scientists,ou=groups,dc=example,dc=com', $scientists['tx_igldapssoauth_dn']);
+        self::assertEqualsCanonicalizing(
+            [(int)$scientists['uid'], (int)$staff['uid']],
+            GeneralUtility::intExplode(',', $this->fetchRecord('fe_users', 'einstein')['usergroup'])
+        );
+    }
+
+    #[Test]
+    public function onlyGroupsOfTheUserAreAssigned(): void
+    {
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('newton', 'gravity'));
+
+        $scientists = $this->fetchRecord('fe_groups', 'scientists');
+        self::assertFalse($this->fetchRecord('fe_groups', 'staff'), 'Newton is not a member of "staff"');
+        self::assertSame((string)$scientists['uid'], $this->fetchRecord('fe_users', 'newton')['usergroup']);
+    }
+
+    #[Test]
+    public function existingLocalGroupMatchingTheLdapGroupIsReused(): void
+    {
+        $groupUid = $this->insertLocalGroup('Scientists (local)', 'cn=scientists,ou=groups,dc=example,dc=com');
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+
+        Authentication::ldapAuthenticate('newton', 'gravity');
+
+        self::assertSame((string)$groupUid, $this->fetchRecord('fe_users', 'newton')['usergroup']);
+    }
+
+    #[Test]
+    public function userMissingTheRequiredGroupIsRejected(): void
+    {
+        $staffUid = $this->insertLocalGroup('Staff', 'cn=staff,ou=groups,dc=example,dc=com');
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION + ['fe_groups_required' => (string)$staffUid]));
+
+        self::assertFalse(Authentication::ldapAuthenticate('newton', 'gravity'));
+        self::assertSame('Missing required LDAP groups.', Authentication::getLastAuthenticationDiagnostic());
+        self::assertFalse($this->fetchRecord('fe_users', 'newton'));
+    }
+
+    #[Test]
+    public function userHavingTheRequiredGroupIsAccepted(): void
+    {
+        $staffUid = $this->insertLocalGroup('Staff', 'cn=staff,ou=groups,dc=example,dc=com');
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION + ['fe_groups_required' => (string)$staffUid]));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'), Authentication::getLastAuthenticationDiagnostic());
+    }
+
+    #[Test]
+    public function assignedGroupsAreAddedToEveryUser(): void
+    {
+        $visitorsUid = $this->insertLocalGroup('Visitors', '');
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION + ['fe_groups_assigned' => (string)$visitorsUid]));
+
+        Authentication::ldapAuthenticate('newton', 'gravity');
+
+        $groups = GeneralUtility::intExplode(',', $this->fetchRecord('fe_users', 'newton')['usergroup']);
+        self::assertContains($visitorsUid, $groups);
+        self::assertCount(2, $groups, 'The LDAP group and the assigned group');
+    }
+
+    private function insertLocalGroup(string $title, string $dn): int
+    {
+        $connection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('fe_groups');
+        $connection->insert('fe_groups', ['pid' => 0, 'title' => $title, 'tx_igldapssoauth_dn' => $dn]);
+
+        return (int)$connection->lastInsertId();
+    }
+}

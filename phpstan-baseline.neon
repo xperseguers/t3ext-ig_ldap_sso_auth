@@ -19,36 +19,6 @@ parameters:
 			path: Classes/Domain/Model/FrontendUser.php
 
 		-
-			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setCity\(\) should return string but returns \$this\(Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\)\.$#'
-			identifier: return.type
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
-			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setEmail\(\) should return string but returns \$this\(Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\)\.$#'
-			identifier: return.type
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
-			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setLastName\(\) should return string but returns \$this\(Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\)\.$#'
-			identifier: return.type
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
-			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setTitle\(\) should return string but returns \$this\(Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\)\.$#'
-			identifier: return.type
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
-			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setZip\(\) should return string but returns \$this\(Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\)\.$#'
-			identifier: return.type
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
 			message: '#^Parameter \$image of method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setImage\(\) has invalid type Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference\.$#'
 			identifier: class.notFound
 			count: 1

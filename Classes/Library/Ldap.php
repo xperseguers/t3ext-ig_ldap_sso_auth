@@ -174,7 +174,7 @@ class Ldap
         // If user found on ldap server.
         if ($this->ldapUtility->search(
             $baseDn,
-            str_replace('{USERNAME}', ldap_escape($username, '', LDAP_ESCAPE_FILTER), $filter),
+            str_replace('{USERNAME}', ldap_escape((string)$username, '', LDAP_ESCAPE_FILTER), $filter),
             ['dn']
         )) {
             // Validate with password.

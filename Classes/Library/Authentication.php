@@ -24,6 +24,7 @@ use Causal\IgLdapSsoAuth\Event\AfterComputeUserGroupsEvent;
 use Causal\IgLdapSsoAuth\Service\AuthenticationService;
 use Causal\IgLdapSsoAuth\Utility\CompatUtility;
 use Causal\IgLdapSsoAuth\Utility\NotificationUtility;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
@@ -736,8 +737,10 @@ class Authentication
             }
 
             $typo3Version = (new Typo3Version())->getMajorVersion();
+            $backupTSFE = $GLOBALS['TSFE'] ?? null;
+            $replacedTSFE = false;
             if ($typo3Version < 13) {
-                $backupTSFE = $GLOBALS['TSFE'] ?? null;
+                $replacedTSFE = true;
 
                 // Advanced stdWrap methods require a valid $GLOBALS['TSFE'] => create the most lightweight one
                 $pageId = (int)$typo3['pid'];
@@ -773,8 +776,19 @@ class Authentication
                 );
             }
 
+            if ($typo3Version === 13 && !($GLOBALS['TSFE'] ?? null) instanceof TypoScriptFrontendController) {
+                // TYPO3 v13: stdWrap "split" writes to $GLOBALS['TSFE']->register, which does not
+                // exist outside of a frontend request (e.g., when logging in to the backend)
+                $replacedTSFE = true;
+                $GLOBALS['TSFE'] = GeneralUtility::makeInstance(TypoScriptFrontendController::class);
+            }
+
             /** @var $contentObj ContentObjectRenderer */
             $contentObj = GeneralUtility::makeInstance(ContentObjectRenderer::class);
+            if (($GLOBALS['TYPO3_REQUEST'] ?? null) instanceof ServerRequestInterface && method_exists($contentObj, 'setRequest')) {
+                // TYPO3 v13+ requires a PSR-7 request for nested content objects (e.g., "split")
+                $contentObj->setRequest($GLOBALS['TYPO3_REQUEST']);
+            }
             $contentObj->start($flattenedLdap, '');
 
             // Process every TypoScript definition
@@ -789,7 +803,7 @@ class Authentication
                 }
             }
 
-            if ($typo3Version < 13) {
+            if ($replacedTSFE) {
                 $GLOBALS['TSFE'] = $backupTSFE;
             }
         }

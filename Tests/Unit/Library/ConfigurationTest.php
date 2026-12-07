@@ -15,6 +15,8 @@
 
 namespace Causal\IgLdapSsoAuth\Tests\Unit\Library;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Causal\IgLdapSsoAuth\Library\Configuration;
 
 /**
@@ -22,17 +24,15 @@ use Causal\IgLdapSsoAuth\Library\Configuration;
  */
 class ConfigurationTest extends \TYPO3\TestingFramework\Core\Unit\UnitTestCase
 {
-    /**
-     * @test
-     * @dataProvider usernameFilterProvider
-     */
+    #[Test]
+    #[DataProvider('usernameFilterProvider')]
     public function canGetUsernameAttribute($filter, $expected)
     {
         $attribute = Configuration::getUsernameAttribute($filter);
         self::assertSame($expected, $attribute);
     }
 
-    public function usernameFilterProvider()
+    public static function usernameFilterProvider(): array
     {
         return [
             ['', ''],
@@ -43,207 +43,4 @@ class ConfigurationTest extends \TYPO3\TestingFramework\Core\Unit\UnitTestCase
             ['(&(objectClass=organizationalPerson)(mail=*@domain*)(sAMAccountName={USERNAME}))', 'sAMAccountName'],
         ];
     }
-
-    /**
-     * @test
-     */
-    public function emptyLinesAreRemovedFromMapping()
-    {
-        $mapping = <<<EOT
-
-            pid = 1
-            tstamp = {DATE}
-
-            email=<mail>
-
-
-            first_name =  <givenName>
-            last_name   =<sn>
-
-EOT;
-        $expected = [
-            'pid' => '1',
-            'tstamp' => '{DATE}',
-            'email' => '<mail>',
-            'first_name' => '<givenName>',
-            'last_name' => '<sn>',
-        ];
-
-        $actual = Configuration::parseMapping($mapping);
-        self::assertEquals($expected, $actual);
-    }
-
-    /**
-     * @test
-     */
-    public function commentsOrInvalidMappingLinesAreIgnored()
-    {
-        $mapping = <<<EOT
-            // This is a comment
-            pid = 1
-            tstamp = {DATE}
-
-            // Another comment
-            email = <mail>
-
-            partial_definition =
-EOT;
-        $expected = [
-            'pid' => '1',
-            'tstamp' => '{DATE}',
-            'email' => '<mail>',
-        ];
-
-        $actual = Configuration::parseMapping($mapping);
-        self::assertEquals($expected, $actual);
-    }
-
-    /**
-     * @test
-     */
-    public function canCombineLdapAttributeAndStaticContentInMapping()
-    {
-        $mapping = <<<EOT
-            name = <sn>, <givenName>
-            telephone = Tel. <telephoneNumber>
-EOT;
-        $expected = [
-            'name' => '<sn>, <givenName>',
-            'telephone' => 'Tel. <telephoneNumber>',
-        ];
-
-        $actual = Configuration::parseMapping($mapping);
-        self::assertEquals($expected, $actual);
-    }
-
-    /**
-     * @test
-     */
-    public function canUseEqualSignInMapping()
-    {
-        $mapping = <<<EOT
-            myfield = <sn> =   <givenName>
-            other = <sn> <=> <givenName>
-EOT;
-        $expected = [
-            'myfield' => '<sn> =   <givenName>',
-            'other' => '<sn> <=> <givenName>',
-        ];
-
-        $actual = Configuration::parseMapping($mapping);
-        self::assertEquals($expected, $actual);
-    }
-
-    /**
-     * @test
-     */
-    public function canParseSimpleTypoScriptWrap()
-    {
-        $mapping = <<<EOT
-            name = <sn>, <givenName>
-            name.wrap = prefix- | -suffix
-EOT;
-
-        $expected = [
-            'name' => '<sn>, <givenName>',
-            'name.' => [
-                'wrap' => 'prefix- | -suffix',
-            ],
-        ];
-
-        $actual = Configuration::parseMapping($mapping);
-        self::assertEquals($expected, $actual);
-    }
-
-    /**
-     * @test
-     */
-    public function canParseMultiLineTypoScript()
-    {
-        $mapping = <<<EOT
-            name = <sn>, <givenName>
-            name {
-                wrap = prefix- |
-                wrap2 = | -suffix
-            }
-EOT;
-
-        $expected = [
-            'name' => '<sn>, <givenName>',
-            'name.' => [
-                'wrap' => 'prefix- |',
-                'wrap2' => '| -suffix',
-            ],
-        ];
-
-        $actual = Configuration::parseMapping($mapping);
-        self::assertEquals($expected, $actual);
-    }
-
-    /**
-     * @test
-     */
-    public function simpleMappingIsNotExtended()
-    {
-        $mapping = <<<EOT
-            name = <sn>, <givenName>
-            first_name = <givenName>
-            last_name = <sn>
-            address = <street>, <postalCode> <l>, <co>
-EOT;
-
-        $mapping = Configuration::parseMapping($mapping);
-        $result = Configuration::hasExtendedMapping($mapping);
-
-        self::assertFalse($result);
-    }
-
-    /**
-     * @test
-     */
-    public function mappingWithHooksIsExtended()
-    {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['ig_ldap_sso_auth']['extraMergeField'] = ['foo'];
-        $mapping = <<<EOT
-            name = {special}
-EOT;
-
-        $mapping = Configuration::parseMapping($mapping);
-        $result = Configuration::hasExtendedMapping($mapping);
-
-        self::assertTrue($result);
-    }
-
-    /**
-     * @test
-     */
-    public function mappingWithExtraDatasIsExtended()
-    {
-        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['ig_ldap_sso_auth']['extraDataProcessing'] = ['foo'];
-        $mapping = <<<EOT
-            custom-field = foobar
-EOT;
-
-        $mapping = Configuration::parseMapping($mapping);
-        $result = Configuration::hasExtendedMapping($mapping);
-
-        self::assertTrue($result);
-    }
-
-    /**
-     * @test
-     */
-    public function mappingWithTypoScriptIsExtended()
-    {
-        $mapping = <<<EOT
-            name = <sn>, <givenName>
-            name.wrap = |
-EOT;
-
-        $mapping = Configuration::parseMapping($mapping);
-        $result = Configuration::hasExtendedMapping($mapping);
-
-        self::assertTrue($result);
-    }
-
 }

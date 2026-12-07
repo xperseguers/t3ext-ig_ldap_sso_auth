@@ -7,32 +7,14 @@ parameters:
 			path: Classes/Controller/ModuleController.php
 
 		-
-			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:getImage\(\) has invalid return type Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference\.$#'
-			identifier: class.notFound
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
 			message: '#^Method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:initializeObject\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: Classes/Domain/Model/FrontendUser.php
 
 		-
-			message: '#^Parameter \$image of method Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:setImage\(\) has invalid type Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference\.$#'
-			identifier: class.notFound
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
-			message: '#^Property Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:\$image \(TYPO3\\CMS\\Extbase\\Persistence\\ObjectStorage\<Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference\>\) on left side of \?\? is not nullable\.$#'
+			message: '#^Property Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:\$image \(TYPO3\\CMS\\Extbase\\Persistence\\ObjectStorage\<TYPO3\\CMS\\Extbase\\Domain\\Model\\FileReference\>\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
-			count: 1
-			path: Classes/Domain/Model/FrontendUser.php
-
-		-
-			message: '#^Property Causal\\IgLdapSsoAuth\\Domain\\Model\\FrontendUser\:\:\$image has unknown class Causal\\IgLdapSsoAuth\\Domain\\Model\\FileReference as its type\.$#'
-			identifier: class.notFound
 			count: 1
 			path: Classes/Domain/Model/FrontendUser.php
 
@@ -47,18 +29,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: Classes/Domain/Repository/AbstractUserGroupRepository.php
-
-		-
-			message: '#^Class Causal\\IgLdapSsoAuth\\Event\\UserAddedEvent constructor invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: Classes/Domain/Repository/Typo3UserRepository.php
-
-		-
-			message: '#^Class Causal\\IgLdapSsoAuth\\Event\\UserUpdatedEvent constructor invoked with 3 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: Classes/Domain/Repository/Typo3UserRepository.php
 
 		-
 			message: '#^Method Causal\\IgLdapSsoAuth\\Hooks\\DataHandler\:\:processDatamap_afterDatabaseOperations\(\) has no return type specified\.$#'

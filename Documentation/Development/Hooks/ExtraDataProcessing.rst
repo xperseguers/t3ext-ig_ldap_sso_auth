@@ -59,4 +59,5 @@ $user
    This hook is deprecated since version 4.1. You should migrate your code by
    listening to the PSR-14 events `UserAddedEvent` and `UserUpdatedEvent`
    instead. Those events are dispatched after the user is created or updated
-   and contain the user record along with your extra data.
+   and contain the user record (:code:`getData()`) along with your extra data
+   (:code:`getExtraData()`, :code:`null` if there is none).

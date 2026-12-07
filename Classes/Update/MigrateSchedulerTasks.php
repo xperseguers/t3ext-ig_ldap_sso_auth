@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -17,7 +18,6 @@ declare(strict_types=1);
 namespace Causal\IgLdapSsoAuth\Update;
 
 use Doctrine\DBAL\Exception as DBALException;
-use RuntimeException;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -71,7 +71,7 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
     public function getPrerequisites(): array
     {
         return [
-            DatabaseUpdatedPrerequisite::class
+            DatabaseUpdatedPrerequisite::class,
         ];
     }
 
@@ -93,7 +93,7 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
                     ->fetchAllAssociative();
                 foreach ($configurations as $configuration) {
                     $newTask->setArguments([
-                        'configuration' => (string) $configuration['uid'],
+                        'configuration' => (string)$configuration['uid'],
                     ]);
 
                     $this->saveTask($newTask, $oldSchedulerTask);
@@ -121,24 +121,27 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
      * @see: https://stackoverflow.com/a/965704/2377961
      *
      * @param object $object The object that should be casted
-     * @param String $class The name of the class
+     * @param string $class The name of the class
      * @return mixed   The new created object
      */
-    function castToClass(object $object, string $class = 'stdClass')
+    public function castToClass(object $object, string $class = 'stdClass')
     {
         $ser_data = serialize($object);
-        # preg_match_all('/O:\d+:"([^"]++)"/', $ser_data, $matches); // find all classes
+        // preg_match_all('/O:\d+:"([^"]++)"/', $ser_data, $matches); // find all classes
 
         /*
          * make private and protected properties public
          *   privates  is stored as "s:14:\0class_name\0property_name")
          *   protected is stored as "s:14:\0*\0property_name")
          */
-        $ser_data = preg_replace_callback('/s:\d+:"\0([^\0]+)\0([^"]+)"/',
+        $ser_data = preg_replace_callback(
+            '/s:\d+:"\0([^\0]+)\0([^"]+)"/',
             function ($prop_match) {
-                list($old, $classname, $propname) = $prop_match;
+                [$old, $classname, $propname] = $prop_match;
                 return 's:' . strlen($propname) . ':"' . $propname . '"';
-            }, $ser_data);
+            },
+            $ser_data
+        );
 
         // replace object-names
         $ser_data = preg_replace('/O:\d+:"[^"]++"/', 'O:' . strlen($class) . ':"' . $class . '"', $ser_data);
@@ -196,7 +199,7 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
         $newTask->addDefaultValue('missing-users', 'disable');
         $newTask->addDefaultValue('restored-users', 'ignore');
         $newTask->setArguments([
-            'configuration' => (string) $oldTask->configuration,
+            'configuration' => (string)$oldTask->configuration,
         ]);
 
         return $newTask;
@@ -209,7 +212,7 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
     {
         $connection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable($this->tableName);
         try {
-            if(!$connection->createSchemaManager()->tablesExist([$this->tableName])) {
+            if (!$connection->createSchemaManager()->tablesExist([$this->tableName])) {
                 return [];
             }
 
@@ -223,7 +226,7 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
                 ->executeQuery()
                 ->fetchAllAssociative();
         } catch (DBALException $e) {
-            throw new RuntimeException(
+            throw new \RuntimeException(
                 'Database query failed. Error was: ' . $e->getPrevious()->getMessage(),
                 1511950673
             );
@@ -255,7 +258,7 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
         $fields = [
             'crdate' => $GLOBALS['EXEC_TIME'],
             'nextexecution' => $executionTime,
-            'disable' => (int) $oldSchedulerTask['disable'],
+            'disable' => (int)$oldSchedulerTask['disable'],
             'description' => $task->getDescription(),
             'task_group' => $task->getTaskGroup(),
             'serialized_task_object' => '',

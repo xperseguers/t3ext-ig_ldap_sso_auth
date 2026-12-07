@@ -22,10 +22,12 @@ final class UserUpdatedEvent implements LdapEventInterface
     /**
      * @param string $table
      * @param array<string, mixed> $data
+     * @param array<string, mixed>|null $extraData Data not stored in the database (see "__extraData")
      */
     public function __construct(
         protected readonly string $table,
-        protected readonly array $data
+        protected readonly array $data,
+        protected readonly ?array $extraData = null
     ) {}
 
     /**
@@ -42,5 +44,13 @@ final class UserUpdatedEvent implements LdapEventInterface
     public function getData(): array
     {
         return $this->data;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getExtraData(): ?array
+    {
+        return $this->extraData;
     }
 }

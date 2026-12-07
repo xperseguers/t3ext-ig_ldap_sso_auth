@@ -60,11 +60,11 @@ abstract class AbstractLdapFunctionalTestCase extends FunctionalTestCase
 
         $this->originalStaticState = [
             Configuration::class => $this->readStatic(Configuration::class, ['mode', 'fe', 'be', 'ldap', 'domains', 'configuration']),
-            Authentication::class => $this->readStatic(Authentication::class, ['config', 'lastAuthenticationDiagnostic', 'ldapGroups', 'authenticationService']),
+            Authentication::class => $this->readStatic(Authentication::class, ['config', 'lastAuthenticationDiagnostic', 'authenticationService']),
             Ldap::class => $this->readStatic(Ldap::class, ['instances']),
         ];
         $this->writeStatic(Ldap::class, ['instances' => []]);
-        $this->writeStatic(Authentication::class, ['config' => null, 'lastAuthenticationDiagnostic' => '', 'ldapGroups' => null, 'authenticationService' => null]);
+        $this->writeStatic(Authentication::class, ['config' => null, 'lastAuthenticationDiagnostic' => '', 'authenticationService' => null]);
 
         $this->configureExtension();
         $this->setUpFrontendEnvironment();

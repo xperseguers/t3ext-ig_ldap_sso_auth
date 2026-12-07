@@ -54,13 +54,6 @@ class Authentication
     protected static $lastAuthenticationDiagnostic = '';
 
     /**
-     * Temporary storage for LDAP groups (should be removed after some refactoring).
-     *
-     * @var array<string, mixed>|null
-     */
-    protected static $ldapGroups;
-
-    /**
      * @var AuthenticationService|null
      */
     protected static $authenticationService;
@@ -218,9 +211,7 @@ class Authentication
         }
 
         // Get LDAP and TYPO3 user groups for user
-        // First reset the LDAP groups
-        static::$ldapGroups = null;
-        $typo3_groups = static::getUserGroups($ldapUser);
+        ['typo3Groups' => $typo3_groups, 'ldapGroups' => $ldapGroups] = static::resolveUserGroups($ldapUser);
         if ($typo3_groups === null) {
             // Required LDAP groups are missing
             static::$lastAuthenticationDiagnostic = 'Missing required LDAP groups.';
@@ -268,7 +259,7 @@ class Authentication
                 static::getLogger()->debug('User record has been deleted because she has no associated TYPO3 groups.', $typo3_user);
             }
             // Delete user if no LDAP groups found.
-            if (Configuration::getValue('DeleteUserIfNoLDAPGroups') && !static::$ldapGroups) {
+            if (Configuration::getValue('DeleteUserIfNoLDAPGroups') && !$ldapGroups) {
                 $typo3_user['deleted'] = 1;
                 $typo3_user['endtime'] = $GLOBALS['EXEC_TIME'];
                 static::getLogger()->debug('User record has been deleted because she has no LDAP groups.', $typo3_user);
@@ -344,7 +335,7 @@ class Authentication
     }
 
     /**
-     * Gets the LDAP and TYPO3 user groups for a given user.
+     * Gets the TYPO3 user groups for a given LDAP user.
      *
      * @param array<string, mixed> $ldapUser LDAP user data
      * @param array<string, mixed>|null $configuration LDAP configuration
@@ -353,6 +344,22 @@ class Authentication
      * @throws \Causal\IgLdapSsoAuth\Exception\InvalidUserGroupTableException
      */
     public static function getUserGroups(array $ldapUser, ?array $configuration = null, string $groupTable = ''): ?array
+    {
+        return static::resolveUserGroups($ldapUser, $configuration, $groupTable)['typo3Groups'];
+    }
+
+    /**
+     * Gets the LDAP and TYPO3 user groups for a given LDAP user.
+     *
+     * @param array<string, mixed> $ldapUser LDAP user data
+     * @param array<string, mixed>|null $configuration LDAP configuration
+     * @param string $groupTable Name of the group table (should normally be either "be_groups" or "fe_groups")
+     * @return array{typo3Groups: array<array<string, mixed>>|null, ldapGroups: array<int|string, mixed>}
+     *         The TYPO3 groups (null if required LDAP groups are missing) and the LDAP groups as returned
+     *         from the directory (including their "count")
+     * @throws \Causal\IgLdapSsoAuth\Exception\InvalidUserGroupTableException
+     */
+    protected static function resolveUserGroups(array $ldapUser, ?array $configuration = null, string $groupTable = ''): array
     {
         if ($configuration === null) {
             $configuration = static::$config;
@@ -364,7 +371,8 @@ class Authentication
         // User is valid only if exist in TYPO3.
         // Get LDAP groups from LDAP user.
         $typo3_groups = [];
-        $ldapGroups = static::getLdapGroups($ldapUser);
+        $allLdapGroups = static::getLdapGroups($ldapUser);
+        $ldapGroups = $allLdapGroups;
         unset($ldapGroups['count']);
 
         /** @var \Causal\IgLdapSsoAuth\Domain\Model\BackendUserGroup[]|\Causal\IgLdapSsoAuth\Domain\Model\FrontendUserGroup[] $requiredLDAPGroups */
@@ -372,7 +380,7 @@ class Authentication
 
         if (empty($ldapGroups)) {
             if (!empty($requiredLDAPGroups)) {
-                return null;
+                return ['typo3Groups' => null, 'ldapGroups' => $allLdapGroups];
             }
         } else {
             // Get pid from group mapping
@@ -398,12 +406,12 @@ class Authentication
                     }
                 }
                 if (!$hasRequired) {
-                    return null;
+                    return ['typo3Groups' => null, 'ldapGroups' => $allLdapGroups];
                 }
             }
 
             if (Configuration::getValue('IfGroupExist') && empty($typo3GroupsTemp)) {
-                return [];
+                return ['typo3Groups' => [], 'ldapGroups' => $allLdapGroups];
             }
 
             $i = 0;
@@ -488,7 +496,7 @@ class Authentication
                 }
             }
         }
-        return $typo3_groups;
+        return ['typo3Groups' => $typo3_groups, 'ldapGroups' => $allLdapGroups];
     }
 
     /**
@@ -545,8 +553,6 @@ class Authentication
 
         static::getLogger()->debug(sprintf('Retrieving LDAP groups for user "%s"', $ldapUser['dn']), $ldapGroups);
 
-        // Store for later usage and return
-        static::$ldapGroups = $ldapGroups;
         return $ldapGroups;
     }
 

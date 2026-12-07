@@ -128,6 +128,68 @@ class AuthenticationLdapGroupsTest extends AbstractLdapFunctionalTestCase
         self::assertCount(2, $groups, 'The LDAP group and the assigned group');
     }
 
+    #[Test]
+    public function userWithoutLdapGroupsIsDeletedWhenConfigured(): void
+    {
+        $this->configureExtension(['TYPO3FEDeleteUserIfNoLDAPGroups' => '1']);
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+        $this->directory->addEntry(['dn' => 'uid=curie,ou=people,dc=example,dc=com', 'cn' => 'Marie Curie', 'sn' => 'Curie', 'mail' => 'curie@example.com', 'userPassword' => 'radium']);
+
+        $result = Authentication::ldapAuthenticate('curie', 'radium');
+
+        self::assertFalse($result, 'A deleted user cannot log in');
+        $user = $this->fetchRecord('fe_users', 'curie');
+        self::assertSame(1, (int)$user['deleted']);
+        self::assertGreaterThan(0, (int)$user['endtime']);
+    }
+
+    #[Test]
+    public function userWithLdapGroupsIsKeptEvenWhenDeletionIsConfigured(): void
+    {
+        $this->configureExtension(['TYPO3FEDeleteUserIfNoLDAPGroups' => '1']);
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'));
+        self::assertSame(0, (int)$this->fetchRecord('fe_users', 'einstein')['deleted']);
+    }
+
+    #[Test]
+    public function userWithoutLdapGroupsIsKeptByDefault(): void
+    {
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+        $this->directory->addEntry(['dn' => 'uid=curie,ou=people,dc=example,dc=com', 'cn' => 'Marie Curie', 'sn' => 'Curie', 'mail' => 'curie@example.com', 'userPassword' => 'radium']);
+
+        self::assertIsArray(Authentication::ldapAuthenticate('curie', 'radium'));
+        self::assertSame(0, (int)$this->fetchRecord('fe_users', 'curie')['deleted']);
+    }
+
+    #[Test]
+    public function existingUserLosingAllLdapGroupsIsDeletedOnNextLogin(): void
+    {
+        $this->configureExtension(['TYPO3FEDeleteUserIfNoLDAPGroups' => '1']);
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'));
+
+        // Einstein leaves every group
+        $this->directory
+            ->addEntry(['dn' => 'cn=scientists,ou=groups,dc=example,dc=com', 'objectClass' => 'groupOfNames', 'member' => ['uid=newton,ou=people,dc=example,dc=com']])
+            ->addEntry(['dn' => 'cn=staff,ou=groups,dc=example,dc=com', 'objectClass' => 'groupOfNames', 'member' => ['uid=newton,ou=people,dc=example,dc=com']]);
+
+        self::assertFalse(Authentication::ldapAuthenticate('einstein', 'relativity'));
+        self::assertSame(1, (int)$this->fetchRecord('fe_users', 'einstein')['deleted']);
+    }
+
+    #[Test]
+    public function userIsKeptWhenTheGroupSearchFails(): void
+    {
+        $this->configureExtension(['TYPO3FEDeleteUserIfNoLDAPGroups' => '1']);
+        // The base DN of the groups does not exist: the search fails, which is not "no groups"
+        $this->initializeConfiguration($this->insertConfiguration(['fe_groups_basedn' => 'ou=missing,dc=other,dc=org'] + self::GROUP_CONFIGURATION));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('newton', 'gravity'));
+        self::assertSame(0, (int)$this->fetchRecord('fe_users', 'newton')['deleted']);
+    }
+
     private function insertLocalGroup(string $title, string $dn): int
     {
         $connection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('fe_groups');

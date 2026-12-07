@@ -206,7 +206,7 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
     }
 
     /**
-     * @return array
+     * @return array<array<string, mixed>>
      */
     protected function getOldSchedulerTasks(): array
     {
@@ -237,7 +237,8 @@ class MigrateSchedulerTasks implements UpgradeWizardInterface
      * Updates a task in the pool
      * Inspired of function \TYPO3\CMS\Scheduler\Domain\Repository\SchedulerTaskRepository::update
      *
-     * @param Task\AbstractTask $task Scheduler task object
+     * @param AbstractTask $task Scheduler task object
+     * @param array<string, mixed> $oldSchedulerTask
      * @return bool False if submitted task was not of proper class
      */
     public function saveTask(AbstractTask $task, array $oldSchedulerTask): bool

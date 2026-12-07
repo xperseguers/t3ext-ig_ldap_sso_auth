@@ -32,8 +32,8 @@ class IconFactory
      * Overrides the icon overlay with a LDAP symbol, if needed.
      *
      * @param string $table The current database table
-     * @param array $row The current record
-     * @param array $status The array of associated statuses
+     * @param array<string, mixed> $row The current record
+     * @param array<string, mixed> $status The array of associated statuses
      * @param string|null $iconName The computed overlay icon name
      * @return string|null The overlay icon name
      * @see \TYPO3\CMS\Core\Imaging\IconFactory::mapRecordTypeToOverlayIdentifier()

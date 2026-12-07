@@ -44,13 +44,19 @@ use TYPO3\CMS\Frontend\Controller\TypoScriptFrontendController;
  */
 class Authentication
 {
+    /**
+     * @var array<string, mixed>
+     */
     protected static $config;
+    /**
+     * @var string
+     */
     protected static $lastAuthenticationDiagnostic = '';
 
     /**
      * Temporary storage for LDAP groups (should be removed after some refactoring).
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected static $ldapGroups;
 
@@ -73,7 +79,7 @@ class Authentication
      * Initializes the configuration based on current TYPO3 mode (BE/FE) and
      * returns it afterwards.
      *
-     * @return array The corresponding configuration (BE/FE)
+     * @return array<string, mixed> The corresponding configuration (BE/FE)
      */
     public static function initializeConfiguration()
     {
@@ -92,7 +98,7 @@ class Authentication
      * @param string $username
      * @param string|null $password
      * @param string|null $domain
-     * @return bool|array true or array of user info on success, otherwise false
+     * @return bool|array<string, mixed> true or array of user info on success, otherwise false
      * @throws \Causal\IgLdapSsoAuth\Exception\UnresolvedPhpDependencyException when LDAP extension for PHP is not available
      */
     public static function ldapAuthenticate(
@@ -186,7 +192,7 @@ class Authentication
      *
      * @param string $userdn
      * @param string|null $username
-     * @return array|false
+     * @return array<string, mixed>|false
      */
     public static function synchroniseUser(string $userdn, ?string $username = null)
     {
@@ -301,7 +307,7 @@ class Authentication
      * Returns an LDAP user.
      *
      * @param string|null $dn
-     * @return array|null
+     * @return array<int|string, mixed>
      */
     protected static function getLdapUser(?string $dn = null): ?array
     {
@@ -340,10 +346,10 @@ class Authentication
     /**
      * Gets the LDAP and TYPO3 user groups for a given user.
      *
-     * @param array $ldapUser LDAP user data
-     * @param array|null $configuration LDAP configuration
+     * @param array<string, mixed> $ldapUser LDAP user data
+     * @param array<string, mixed>|null $configuration LDAP configuration
      * @param string $groupTable Name of the group table (should normally be either "be_groups" or "fe_groups")
-     * @return array|null Array of groups or null if required LDAP groups are missing
+     * @return array<array<string, mixed>>|null Array of groups or null if required LDAP groups are missing
      * @throws \Causal\IgLdapSsoAuth\Exception\InvalidUserGroupTableException
      */
     public static function getUserGroups(array $ldapUser, ?array $configuration = null, string $groupTable = ''): ?array
@@ -472,7 +478,7 @@ class Authentication
                     E_USER_DEPRECATED
                 );
 
-                /** @var $postProcessor \Causal\IgLdapSsoAuth\Utility\GetGroupsProcessorInterface */
+                /** @var \Causal\IgLdapSsoAuth\Utility\GetGroupsProcessorInterface */
                 $postProcessor = GeneralUtility::makeInstance($className);
                 if ($postProcessor instanceof \Causal\IgLdapSsoAuth\Utility\GetGroupsProcessorInterface) {
                     $postProcessor->getUserGroups($groupTable, $ldapUser, $typo3_groups);
@@ -487,8 +493,8 @@ class Authentication
     /**
      * Returns LDAP groups associated to a given user.
      *
-     * @param array $ldapUser
-     * @return array
+     * @param array<string, mixed> $ldapUser
+     * @return array<int|string, mixed>
      */
     protected static function getLdapGroups(array $ldapUser = []): array
     {
@@ -549,7 +555,7 @@ class Authentication
      * @param string $username
      * @param string $userDn
      * @param int|null $pid
-     * @return array|null
+     * @return array<string, mixed>|null
      */
     protected static function getTypo3User(string $username, string $userDn, ?int $pid = null): ?array
     {
@@ -597,11 +603,11 @@ class Authentication
      * Returns TYPO3 groups associated to $ldapGroups or create
      * fresh records if they don't exist yet.
      *
-     * @param array $ldapGroups
+     * @param array<array<string, mixed>> $ldapGroups
      * @param string|null $table
      * @param int|null $pid
-     * @param array $mapping
-     * @return array
+     * @param array<string, mixed> $mapping
+     * @return array<array<string, mixed>>
      */
     public static function getTypo3Groups(
         array $ldapGroups = [],
@@ -642,11 +648,11 @@ class Authentication
      * Returns TYPO3 users associated to $ldap_users or create fresh records
      * if they don't exist yet.
      *
-     * @param array $ldapUsers
-     * @param array $mapping
+     * @param array<array<string, mixed>> $ldapUsers
+     * @param array<string, mixed> $mapping
      * @param string $table
      * @param int|null $pid
-     * @return array
+     * @return array<array<string, mixed>>
      */
     public static function getTypo3Users(
         array $ldapUsers = [],
@@ -686,12 +692,12 @@ class Authentication
     /**
      * Merges a user from LDAP and from TYPO3.
      *
-     * @param array $ldap
-     * @param array $typo3
-     * @param array $mapping Parsed mapping definition
+     * @param array<string, mixed> $ldap
+     * @param array<string, mixed> $typo3
+     * @param array<string, mixed> $mapping Parsed mapping definition
      * @param bool $reportErrors
      * @param string $disableField
-     * @return array
+     * @return array<string, mixed>
      * @see \Causal\IgLdapSsoAuth\Library\Configuration::parseMapping()
      */
     public static function merge(
@@ -783,7 +789,7 @@ class Authentication
                 $GLOBALS['TSFE'] = GeneralUtility::makeInstance(TypoScriptFrontendController::class);
             }
 
-            /** @var $contentObj ContentObjectRenderer */
+            /** @var ContentObjectRenderer $contentObj */
             $contentObj = GeneralUtility::makeInstance(ContentObjectRenderer::class);
             if (($GLOBALS['TYPO3_REQUEST'] ?? null) instanceof ServerRequestInterface && method_exists($contentObj, 'setRequest')) {
                 // TYPO3 v13+ requires a PSR-7 request for nested content objects (e.g., "split")
@@ -814,11 +820,11 @@ class Authentication
     /**
      * Merges a field from LDAP into a TYPO3 record.
      *
-     * @param array $ldap
-     * @param array $typo3
+     * @param array<string, mixed> $ldap
+     * @param array<string, mixed> $typo3
      * @param string $field
      * @param string $value
-     * @return array Modified $typo3 array
+     * @return array<string, mixed> Modified $typo3 array
      * @throws \UnexpectedValueException
      */
     protected static function mergeSimple(array $ldap, array $typo3, string $field, string $value): array
@@ -896,7 +902,7 @@ class Authentication
      * If no matching value was found in the array the marker will be removed.
      *
      * @param string $markerString The string containing the markers that should be replaced
-     * @param array $ldapData Array containing the LDAP data that should be used for replacement
+     * @param array<string, mixed> $ldapData Array containing the LDAP data that should be used for replacement
      * @return string The string with the replaced / removed markers
      */
     public static function replaceLdapMarkers(string $markerString, array $ldapData): string
@@ -925,7 +931,7 @@ class Authentication
      *
      * @param string $dn
      * @param int $limit
-     * @return array
+     * @return array<int, string>
      */
     public static function getRelativeDistinguishedNames(string $dn, ?int $limit = null): array
     {
@@ -965,7 +971,7 @@ class Authentication
      */
     protected static function getLogger(): LoggerInterface
     {
-        /** @var \TYPO3\CMS\Core\Log\Logger $logger */
+        /** @var \TYPO3\CMS\Core\Log\Logger|null $logger */
         static $logger = null;
 
         if ($logger === null) {

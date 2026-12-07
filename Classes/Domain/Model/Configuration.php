@@ -72,10 +72,19 @@ class Configuration
 
     protected ?string $backendGroupsMapping = null;
 
+    /**
+     * @var array<BackendUserGroup>
+     */
     protected array $backendGroupsRequired = [];
 
+    /**
+     * @var array<BackendUserGroup>
+     */
     protected array $backendGroupsAssigned = [];
 
+    /**
+     * @var array<BackendUserGroup>
+     */
     protected array $backendGroupsAdministrator = [];
 
     protected string $frontendUsersBaseDn = '';
@@ -90,8 +99,14 @@ class Configuration
 
     protected ?string $frontendGroupsMapping = null;
 
+    /**
+     * @var array<FrontendUserGroup>
+     */
     protected array $frontendGroupsRequired = [];
 
+    /**
+     * @var array<FrontendUserGroup>
+     */
     protected array $frontendGroupsAssigned = [];
 
     /**

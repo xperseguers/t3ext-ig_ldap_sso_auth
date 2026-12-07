@@ -28,7 +28,7 @@ class SetupModuleController
     /**
      * Pre-processes the submitted data.
      *
-     * @param array $params Parameters passed by reference
+     * @param array<string, mixed> $params Parameters passed by reference
      */
     public function preprocessData(array $params)
     {

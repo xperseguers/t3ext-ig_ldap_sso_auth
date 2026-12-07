@@ -92,7 +92,7 @@ abstract class AbstractUserGroupRepository
      * Sets the given properties on the object.
      *
      * @param AbstractEntity $object The object to set properties on
-     * @param array $row
+     * @param array<string, mixed> $row
      * @return $this
      */
     protected function thawProperties(AbstractEntity $object, array $row): self

@@ -251,7 +251,7 @@ class FrontendUser extends AbstractEntity
      * Sets the lastName value
      *
      * @param string $lastName
-     * @return $this
+     * @return string
      */
     public function setLastName(string $lastName): string
     {
@@ -339,7 +339,7 @@ class FrontendUser extends AbstractEntity
      * Sets the email value
      *
      * @param string $email
-     * @return $this
+     * @return string
      */
     public function setEmail(string $email): string
     {
@@ -361,7 +361,7 @@ class FrontendUser extends AbstractEntity
      * Sets the title value
      *
      * @param string $title
-     * @return $this
+     * @return string
      */
     public function setTitle(string $title): string
     {
@@ -383,7 +383,7 @@ class FrontendUser extends AbstractEntity
      * Sets the zip value
      *
      * @param string $zip
-     * @return $this
+     * @return string
      */
     public function setZip(string $zip): string
     {
@@ -405,7 +405,7 @@ class FrontendUser extends AbstractEntity
      * Sets the city value
      *
      * @param string $city
-     * @return $this
+     * @return string
      */
     public function setCity(string $city): string
     {

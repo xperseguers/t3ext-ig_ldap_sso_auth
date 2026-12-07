@@ -52,13 +52,28 @@ class AuthenticationService extends \TYPO3\CMS\Core\Authentication\Authenticatio
      */
     public const STATUS_AUTHENTICATION_FAILURE_CONTINUE = 100;
 
+    /**
+     * @var string
+     */
     public $prefixId = 'tx_igldapssoauth_sv1'; // Keep class name
+
+    /**
+     * @var string
+     */
     public $scriptRelPath = 'Classes/Service/AuthenticationService.php'; // Path to this script relative to the extension dir.
+
+    /**
+     * @var string
+     */
     public $extKey = 'ig_ldap_sso_auth'; // The extension key.
+
+    /**
+     * @var mixed
+     */
     public $igldapssoauth;
 
     /**
-     * @var array
+     * @var array<string, mixed>
      */
     protected $config;
 
@@ -74,7 +89,7 @@ class AuthenticationService extends \TYPO3\CMS\Core\Authentication\Authenticatio
     /**
      * Finda a user (e.g., look up the user record in database when a login is sent).
      *
-     * @return array|bool User array or false
+     * @return array<string, mixed>|bool User array or false
      */
     public function getUser()
     {
@@ -197,7 +212,7 @@ class AuthenticationService extends \TYPO3\CMS\Core\Authentication\Authenticatio
      * Authenticates a user (Check various conditions for the user that might invalidate its
      * authentication, e.g., password match, domain, IP, etc.).
      *
-     * @param array $user Data of user.
+     * @param array<string, mixed> $user Data of user.
      * @return int
      */
     public function authUser(array $user): int
@@ -301,7 +316,7 @@ class AuthenticationService extends \TYPO3\CMS\Core\Authentication\Authenticatio
      */
     protected static function getLogger(): LoggerInterface
     {
-        /** @var \TYPO3\CMS\Core\Log\Logger $logger */
+        /** @var \TYPO3\CMS\Core\Log\Logger|null $logger */
         static $logger = null;
         if ($logger === null) {
             $logger = GeneralUtility::makeInstance(LogManager::class)->getLogger(__CLASS__);

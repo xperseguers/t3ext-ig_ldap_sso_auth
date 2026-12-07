@@ -45,10 +45,29 @@ class Configuration
      */
     protected static $configuration;
 
+    /**
+     * @var string
+     */
     protected static $mode = 'be';
+
+    /**
+     * @var array<string, mixed>
+     */
     protected static $be = [];
+
+    /**
+     * @var array<string, mixed>
+     */
     protected static $fe = [];
+
+    /**
+     * @var array<string, mixed>
+     */
     protected static $ldap = [];
+
+    /**
+     * @var array<int, string>
+     */
     protected static $domains = [];
 
     /**
@@ -181,7 +200,7 @@ class Configuration
     /**
      * Returns the list of domains.
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getDomains(): array
     {
@@ -193,7 +212,7 @@ class Configuration
      *
      * @param string $mapping
      * @param string $filter
-     * @return array
+     * @return array<string, mixed>
      */
     protected static function makeUserMapping(string $mapping = '', string $filter = ''): array
     {
@@ -211,7 +230,7 @@ class Configuration
      * Makes a group mapping.
      *
      * @param string $mapping
-     * @return array
+     * @return array<string, mixed>
      */
     protected static function makeGroupMapping(string $mapping = ''): array
     {
@@ -230,7 +249,7 @@ class Configuration
      * Parses a mapping definition.
      *
      * @param string $mapping
-     * @return array
+     * @return array<string, mixed>
      */
     public static function parseMapping(string $mapping = ''): array
     {
@@ -252,7 +271,7 @@ class Configuration
     /**
      * Returns the pid (storage folder) to use.
      *
-     * @param array $mapping
+     * @param array<string, mixed> $mapping
      * @return int|null
      */
     public static function getPid(array $mapping = []): ?int
@@ -284,7 +303,7 @@ class Configuration
     /**
      * Gets the LDAP configuration.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public static function getLdapConfiguration(): array
     {
@@ -294,7 +313,7 @@ class Configuration
     /**
      * Gets the Frontend configuration.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public static function getFrontendConfiguration(): array
     {
@@ -304,7 +323,7 @@ class Configuration
     /**
      * Gets the Backend configuration.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public static function getBackendConfiguration(): array
     {
@@ -365,8 +384,8 @@ class Configuration
     /**
      * Returns the list of LDAP attributes used by a mapping configuration.
      *
-     * @param array|string $mapping
-     * @return array
+     * @param array<int|string, mixed>|string $mapping
+     * @return array<int, string> mixed>
      */
     public static function getLdapAttributes($mapping = []): array
     {
@@ -392,7 +411,7 @@ class Configuration
      * Returns true if the mapping contains some extended construct such
      * as parameters for a hook or TypoScript.
      *
-     * @param array|string $mapping
+     * @param array<string, mixed>|string $mapping
      * @return bool
      */
     public static function hasExtendedMapping($mapping = []): bool
@@ -459,7 +478,7 @@ class Configuration
      * Gets the extension configuration array from table tx_igldapssoauth_config.
      *
      * @param int $uid
-     * @return array
+     * @return array<array<string, mixed>>
      */
     protected static function select(int $uid = 0): array
     {

@@ -28,7 +28,7 @@ interface AttributesProcessorInterface
      *
      * @param resource $link LDAP link from ldap_connect()
      * @param resource $entry LDAP entry from ldap_first_entry() or ldap_next_entry()
-     * @param array $attributes LDAP attributes
+     * @param array<int|string, mixed> $attributes LDAP attributes
      */
     public function processAttributes($link, $entry, array &$attributes): void;
 }

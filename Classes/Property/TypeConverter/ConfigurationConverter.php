@@ -35,7 +35,7 @@ class ConfigurationConverter extends AbstractTypeConverter implements SingletonI
     /**
      * @param string|int $source TODO: should actually be type-hinted as int
      * @param string $targetType
-     * @param array $convertedChildProperties
+     * @param array<string, mixed> $convertedChildProperties
      * @param PropertyMappingConfigurationInterface|null $configuration
      * @return Configuration|null
      */

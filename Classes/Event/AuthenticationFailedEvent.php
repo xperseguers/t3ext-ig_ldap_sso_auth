@@ -20,14 +20,14 @@ namespace Causal\IgLdapSsoAuth\Event;
 final class AuthenticationFailedEvent implements LdapEventInterface
 {
     /**
-     * @param array $info
+     * @param array<string, mixed> $info
      */
     public function __construct(
         protected readonly array $info
     ) {}
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
     public function getInfo(): array
     {

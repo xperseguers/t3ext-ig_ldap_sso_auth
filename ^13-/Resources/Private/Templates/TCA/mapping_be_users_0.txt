@@ -1,4 +1,0 @@
-tstamp = {DATE}
-realName = <cn>
-email = <mail>
-disable = 0

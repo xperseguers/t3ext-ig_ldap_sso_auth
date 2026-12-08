@@ -46,10 +46,9 @@ final class CompatUtility
     public static function getRequestHost(): string
     {
         $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
-        if ($request !== null) {
-            return $request->getAttribute('normalizedParams')?->getRequestHostOnly() ?? '';
-        }
+        $normalizedParams = $request?->getAttribute('normalizedParams')
+            ?? NormalizedParams::createFromServerParams($_SERVER);
 
-        return NormalizedParams::createFromServerParams($_SERVER)->getRequestHostOnly();
+        return $normalizedParams->getRequestHostOnly();
     }
 }

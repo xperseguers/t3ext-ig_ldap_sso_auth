@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace Causal\IgLdapSsoAuth\Utility;
 
 use TYPO3\CMS\Core\Http\ApplicationType;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 
 final class CompatUtility
 {
@@ -40,5 +41,14 @@ final class CompatUtility
         }
 
         return 'BE';
+    }
+
+    public static function getRequestHost(): string
+    {
+        $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
+        $normalizedParams = $request?->getAttribute('normalizedParams')
+            ?? NormalizedParams::createFromServerParams($_SERVER);
+
+        return $normalizedParams->getRequestHostOnly();
     }
 }

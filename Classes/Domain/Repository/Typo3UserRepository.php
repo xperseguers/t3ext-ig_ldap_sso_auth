@@ -400,8 +400,14 @@ class Typo3UserRepository
                     )
                     ->executeQuery()
                     ->fetchAllAssociative();
-                foreach ($rows as $row) {
-                    $localUserGroups[] = $row['uid'];
+                $validGroups = array_map('intval', array_column($rows, 'uid'));
+                // Filter the current groups (instead of using the order of the
+                // query result) to retain their order, which matters for backend
+                // users as groups may e.g. define mounts
+                foreach ($usergroup as $uid) {
+                    if (in_array($uid, $validGroups, true)) {
+                        $localUserGroups[] = $uid;
+                    }
                 }
             }
 

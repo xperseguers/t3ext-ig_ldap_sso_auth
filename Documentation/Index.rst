@@ -30,7 +30,7 @@ LDAP / SSO Authentication
 		openldap, active directory, ldap, authentication
 
 	:Copyright:
-		2000-2025
+		2000-2026
 
 	:Author:
 		Xavier Perseguers

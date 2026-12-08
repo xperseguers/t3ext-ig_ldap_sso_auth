@@ -54,7 +54,7 @@
     },
     "typo3/cms": {
       "extension-key": "ig_ldap_sso_auth",
-      "version": "4.3.0-dev",
+      "version": "4.3.0",
       "Package": {
         "providesPackages": {}
       }

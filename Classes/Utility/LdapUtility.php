@@ -29,7 +29,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  *
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @author      Michael Gagnon <mgagnon@infoglobe.ca>
- * @copyright    (c) 2011-2025 Xavier Perseguers <xavier@causal.ch>
+ * @copyright    (c) 2011-2026 Xavier Perseguers <xavier@causal.ch>
  * @copyright    (c) 2007-2010 Michael Gagnon <mgagnon@infoglobe.ca>
  * @see http://www-sop.inria.fr/semir/personnel/Laurent.Mirtain/ldap-livre.html
  *

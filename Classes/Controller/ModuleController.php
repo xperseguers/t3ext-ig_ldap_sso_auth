@@ -145,9 +145,8 @@ class ModuleController extends ActionController
         $connectionStatus = [];
 
         if ($ldapConfiguration['host'] !== '') {
-            $ldapConfiguration['server'] = Configuration::getServerType($ldapConfiguration['server']);
-
             try {
+                // Ldap::connect() expects the numeric server type and converts it itself
                 $this->ldap->connect($ldapConfiguration);
             } catch (\Exception $e) {
                 // Possible known exception: 1409566275, LDAP extension is not available for PHP
@@ -157,6 +156,9 @@ class ModuleController extends ActionController
                     ContextualFeedbackSeverity::ERROR
                 );
             }
+
+            // Human-readable server type, for display only
+            $ldapConfiguration['server'] = Configuration::getServerType((int)$ldapConfiguration['server']);
 
             // Never ever show the password as plain text
             $ldapConfiguration['password'] = $ldapConfiguration['password'] ? '••••••••••••' : null;

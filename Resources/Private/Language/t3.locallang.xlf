@@ -304,8 +304,52 @@
         <target>crwdns422763:0crwdne422763:0</target>
       </trans-unit>
       <trans-unit id="module_import.incomplete.message">
-        <source>Only %1$d entries are listed. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
-        <target>crwdns422765:0%1$dcrwdnd422765:0%2$dcrwdne422765:0</target>
+        <source>Only %1$d entries are taken into account. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use the search or a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
+        <target>crwdns422767:0%1$dcrwdnd422767:0%2$dcrwdne422767:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.label">
+        <source>Search</source>
+        <target>crwdns422769:0crwdne422769:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.placeholder">
+        <source>Search by name, username, e-mail...</source>
+        <target>crwdns422771:0crwdne422771:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.submit">
+        <source>Search</source>
+        <target>crwdns422773:0crwdne422773:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.reset">
+        <source>Clear search</source>
+        <target>crwdns422775:0crwdne422775:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.listing.noresult">
+        <source>No entry found for "%s".</source>
+        <target>crwdns422777:0%scrwdne422777:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.listing.summary">
+        <source>%1$d to %2$d of %3$d</source>
+        <target>crwdns422779:0%1$dcrwdnd422779:0%2$dcrwdnd422779:0%3$dcrwdne422779:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.label">
+        <source>Pagination</source>
+        <target>crwdns422781:0crwdne422781:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.first">
+        <source>First page</source>
+        <target>crwdns422783:0crwdne422783:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.previous">
+        <source>Previous page</source>
+        <target>crwdns422785:0crwdne422785:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.next">
+        <source>Next page</source>
+        <target>crwdns422787:0crwdne422787:0</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.last">
+        <source>Last page</source>
+        <target>crwdns422789:0crwdne422789:0</target>
       </trans-unit>
       <trans-unit id="module_import_groups.empty">
         <source>No groups found.</source>

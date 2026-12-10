@@ -1,0 +1,97 @@
+# Users as in https://github.com/xperseguers/t3ext-ig_ldap_sso_auth/issues/231 (DN based on the cn)
+
+dn: cn=John Doe,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: shadowAccount
+cn: John Doe
+sn: Doe
+uid: jdoe
+displayName: John Doe
+mail: jdoe@example.com
+userPassword: jdoe-secret
+
+dn: cn=Jimmy Newtron,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: shadowAccount
+cn: Jimmy Newtron
+sn: Newtron
+uid: jnewtron
+displayName: Jimmy Newtron
+mail: jnewtron@example.com
+userPassword: jnewtron-secret
+
+dn: cn=Jane Roe,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: shadowAccount
+cn: Jane Roe
+sn: Roe
+uid: jroe
+displayName: Jane Roe
+mail: jroe@example.com
+userPassword: jroe-secret
+
+# Tree of the groups: a user is member of a group by means of an alias below the group
+
+dn: ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: IT-Services
+
+dn: ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: WWW
+
+dn: ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: group1
+
+dn: ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: typo3
+
+dn: ou=be,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: be
+
+dn: ou=fe,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: fe
+
+dn: ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: group2
+
+dn: ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: typo3
+
+dn: ou=be,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: be
+
+dn: ou=fe,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: fe
+
+dn: cn=John Doe,ou=be,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: alias
+objectClass: extensibleObject
+cn: John Doe
+aliasedObjectName: cn=John Doe,ou=people,dc=example,dc=com
+
+dn: cn=Jane Roe,ou=fe,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: alias
+objectClass: extensibleObject
+cn: Jane Roe
+aliasedObjectName: cn=Jane Roe,ou=people,dc=example,dc=com
+
+dn: cn=John Doe,ou=be,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: alias
+objectClass: extensibleObject
+cn: John Doe
+aliasedObjectName: cn=John Doe,ou=people,dc=example,dc=com
+
+dn: cn=Jimmy Newtron,ou=be,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: alias
+objectClass: extensibleObject
+cn: Jimmy Newtron
+aliasedObjectName: cn=Jimmy Newtron,ou=people,dc=example,dc=com

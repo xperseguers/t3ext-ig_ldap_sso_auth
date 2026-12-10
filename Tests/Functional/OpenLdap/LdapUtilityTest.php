@@ -84,9 +84,11 @@ class LdapUtilityTest extends FunctionalTestCase
 
         self::assertTrue($this->subject->search('ou=people,dc=example,dc=com', '(uid=*)', ['uid', 'mail']));
 
-        $entries = $this->getEntries();
-        self::assertCount(3, $entries);
-        $byDn = array_column($entries, null, 'dn');
+        // Other entries may be added to the directory for other tests, see Build/openldap
+        $byDn = array_column($this->getEntries(), null, 'dn');
+        self::assertArrayHasKey('uid=newton,ou=people,dc=example,dc=com', $byDn);
+        self::assertArrayHasKey('uid=tesla,ou=people,dc=example,dc=com', $byDn);
+        self::assertArrayNotHasKey('uid=bulk001,ou=bulk,dc=example,dc=com', $byDn);
         self::assertSame('einstein@example.com', $byDn['uid=einstein,ou=people,dc=example,dc=com']['mail'][0]);
     }
 

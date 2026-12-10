@@ -114,3 +114,36 @@ Mapping
 Mapping to be used to fetch other attributes form the LDAP server that we would
 like groups to have. Please see syntax and examples in the
 :ref:`description of mapping for users <admin-manual-feusers-mapping>`.
+
+
+.. _admin-manual-groups-synchronization:
+
+Disabling the synchronization of groups
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+By default, groups found in LDAP are created in TYPO3 when users get imported
+or log in, and kept up-to-date afterwards. If you want to import (or let log in)
+your users but you do **not** want groups to be created or updated, enable
+the following options in the extension configuration (:guilabel:`Admin Tools >
+Settings > Extension Configuration > ig_ldap_sso_auth`):
+
+- **Disable Frontend group synchronization** (``TYPO3FEGroupsNotSynchronize``)
+- **Disable Backend group synchronization** (``TYPO3BEGroupsNotSynchronize``)
+
+With these options enabled:
+
+- No group is created nor updated from LDAP.
+- Groups which already exist in TYPO3 and match a group of the user in LDAP (by
+  their :term:`DN`) are still assigned to the user.
+- Other groups of the user in LDAP are ignored.
+
+.. note::
+
+	These options are global: they apply to the import of users (command
+	``ldap:importusers``, see :ref:`admin-manual-scheduler`) **and** to the
+	authentication of users.
+
+.. tip::
+
+	In order to keep the groups manually assigned to a user in TYPO3, see option
+	``Keep Frontend groups`` / ``Keep Backend groups`` instead.

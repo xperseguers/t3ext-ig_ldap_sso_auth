@@ -77,4 +77,14 @@ ldapadd "${ADMIN_ARGS[@]}" -f aliases.ldif
     done
 } | ldapadd "${ADMIN_ARGS[@]}"
 
+# Lots of groups too, "Jane Roe" being member of each of them
+{
+    for i in $(seq -w 1 600); do
+        printf 'dn: cn=bulkgroup%s,ou=bulkgroups,dc=example,dc=com\n' "$i"
+        printf 'objectClass: groupOfNames\n'
+        printf 'cn: bulkgroup%s\n' "$i"
+        printf 'member: cn=Jane Roe,ou=people,dc=example,dc=com\n\n'
+    done
+} | ldapadd "${ADMIN_ARGS[@]}"
+
 echo "OpenLDAP is ready: ldap://localhost:389 (base DN: dc=example,dc=com)"

@@ -49,6 +49,13 @@ use TYPO3\CMS\Fluid\View\FluidViewFactory;
  */
 class ModuleController extends ActionController
 {
+    /**
+     * Current implementation does not properly handle very large data sets due to memory
+     * consumption and waiting time until the list starts to be "displayed". Instead of
+     * waiting forever or drive code to a memory exhaustion, better stop sooner than later.
+     */
+    private const MAX_LISTED_ENTRIES = 2000;
+
     protected ?ModuleTemplate $moduleTemplate = null;
 
     private readonly int $typo3Version;
@@ -736,6 +743,7 @@ class ModuleController extends ActionController
         $ldapUsers = $importUtility->fetchLdapUsers(false, $ldapInstance);
 
         $users = [];
+        $incomplete = $ldapInstance->wasSizeLimitExceeded();
         $numberOfUsers = 0;
         $config = ($mode === 'be')
             ? Configuration::getBackendConfiguration()
@@ -772,21 +780,23 @@ class ModuleController extends ActionController
             $typo3Users = null;
             $ldapUsers = null;
 
-            // Current Extbase implementation does not properly handle
-            // very large data sets due to memory consumption and waiting
-            // time until the list starts to be "displayed". Instead of
-            // waiting forever or drive code to a memory exhaustion, better
-            // stop sooner than later
-            if (count($users) >= 2000) {
+            // See the comment of the constant
+            if (count($users) >= self::MAX_LISTED_ENTRIES) {
+                $incomplete = $incomplete || $importUtility->hasMoreLdapUsers($ldapInstance);
                 break;
             }
 
             $ldapUsers = $importUtility->hasMoreLdapUsers($ldapInstance)
                 ? $importUtility->fetchLdapUsers(true, $ldapInstance)
                 : [];
+            $incomplete = $incomplete || $ldapInstance->wasSizeLimitExceeded();
         } while (!empty($ldapUsers));
 
         $ldapInstance->disconnect();
+
+        if ($incomplete) {
+            $this->warnAboutIncompleteList(count($users));
+        }
 
         return $users;
     }
@@ -813,9 +823,12 @@ class ModuleController extends ActionController
             $attributes = Configuration::getLdapAttributes($config['groups']['mapping']);
             $ldapInstance = Ldap::getInstance();
             $ldapInstance->connect(Configuration::getLdapConfiguration());
-            $ldapGroups = $ldapInstance->search($config['groups']['basedn'], $filter, $attributes);
+            $ldapGroups = $ldapInstance->searchAll($config['groups']['basedn'], $filter, $attributes, self::MAX_LISTED_ENTRIES, $incomplete);
             $ldapInstance->disconnect();
             unset($ldapGroups['count']);
+            if ($incomplete) {
+                $this->warnAboutIncompleteList(count($ldapGroups));
+            }
         }
 
         // Populate an array of TYPO3 group records corresponding to the LDAP groups
@@ -974,6 +987,20 @@ class ModuleController extends ActionController
             return false;
         }
         return $success;
+    }
+
+    /**
+     * Warns that the list of users or groups is incomplete.
+     *
+     * @param int $numberOfEntries Number of entries which are listed
+     */
+    protected function warnAboutIncompleteList(int $numberOfEntries): void
+    {
+        $this->addFlashMessage(
+            $this->translate('module_import.incomplete.message', [$numberOfEntries, self::MAX_LISTED_ENTRIES]),
+            $this->translate('module_import.incomplete.title'),
+            ContextualFeedbackSeverity::WARNING
+        );
     }
 
     /**

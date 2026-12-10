@@ -112,8 +112,8 @@ class LdapGroup
         $filter = str_replace('{USERDN}', $ldapInstance->escapeDnForFilter($userDn), $filter);
         $filter = str_replace('{USERUID}', $ldapInstance->escapeDnForFilter($userUid), $filter);
 
-        $groups = $ldapInstance->search($baseDn, $filter, $attributes);
-        return $groups;
+        // A user may be member of more groups than the number of entries of a page
+        return $ldapInstance->searchAll($baseDn, $filter, $attributes);
     }
 
     /**

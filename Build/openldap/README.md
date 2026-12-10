@@ -42,5 +42,5 @@ contains 600 users (`bulk001` to `bulk600`) and `ou=bulkgroups` 600 groups (`bul
 `bulkgroup600`), the user `cn=Jane Roe,ou=people` being member of each of them.
 
 `ou=IT-Services,dc=example,dc=com` reproduces the directory of issue #231 (users
-`cn=John Doe`, `cn=Jimmy Newtron` and `cn=Jane Roe` in `ou=people`, member of the groups
+`cn=John Doe`, `cn=Jimmy Newtron`, `cn=Jane Roe` and `cn=Max Outsider` (not member of any group) in `ou=people`, member of the groups
 `group1` and `group2` by means of aliases in `ou=WWW,ou=IT-Services`).

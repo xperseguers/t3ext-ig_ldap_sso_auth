@@ -33,6 +33,18 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 class Ldap
 {
     /**
+     * How to dereference aliases when searching for users.
+     *
+     * Aliases (OpenLDAP) are entries pointing to another entry. Following them lets the users be
+     * found through the entries standing for them, e.g., in the groups they belong to, which is
+     * a way to restrict the users who may use TYPO3. The users are then the actual entries (and
+     * not the aliases), once even if several aliases point to the same one.
+     *
+     * It does not apply to groups, as a group may be identified by the alias(es) of its members.
+     */
+    public const DEREFERENCE_ALIASES_FOR_USERS = LDAP_DEREF_SEARCHING;
+
+    /**
      * @var array<string, Ldap>
      */
     private static array $instances = [];
@@ -178,7 +190,11 @@ class Ldap
         if ($this->ldapUtility->search(
             $baseDn,
             str_replace('{USERNAME}', ldap_escape((string)$username, '', LDAP_ESCAPE_FILTER), $filter),
-            ['dn']
+            ['dn'],
+            false,
+            0,
+            0,
+            self::DEREFERENCE_ALIASES_FOR_USERS
         )) {
             // Validate with password.
             if ($password !== null) {
@@ -228,6 +244,7 @@ class Ldap
      * @param bool $firstEntry
      * @param int $limit
      * @param bool $continueLastSearch
+     * @param int $dereferenceAliases One of the constants LDAP_DEREF_*
      * @return array<int|string, mixed>
      */
     public function search(
@@ -236,11 +253,11 @@ class Ldap
         array $attributes = [],
         bool $firstEntry = false,
         int $limit = 0,
-        bool $continueLastSearch = false
+        bool $continueLastSearch = false,
+        int $dereferenceAliases = LDAP_DEREF_NEVER
     ): array {
         $result = [];
         $timeLimit = 0;
-        $dereferenceAliases = LDAP_DEREF_NEVER;
 
         if ($this->ldapUtility->search(
             $baseDn,
@@ -275,6 +292,7 @@ class Ldap
      * @param bool|null $incomplete Is set to true if some entries are missing, either because
      *                              $maxEntries has been reached or because the server refuses
      *                              to return more entries (its size limit)
+     * @param int $dereferenceAliases One of the constants LDAP_DEREF_*
      * @return array<int|string, mixed> Entries and their "count", or an empty array if the search failed, as @see search() does
      */
     public function searchAll(
@@ -282,7 +300,8 @@ class Ldap
         ?string $filter = null,
         array $attributes = [],
         int $maxEntries = 0,
-        ?bool &$incomplete = null
+        ?bool &$incomplete = null,
+        int $dereferenceAliases = LDAP_DEREF_NEVER
     ): array {
         $incomplete = false;
         $entries = [];
@@ -290,7 +309,7 @@ class Ldap
         $continueLastSearch = false;
 
         do {
-            $page = $this->search($baseDn, $filter, $attributes, false, 0, $continueLastSearch);
+            $page = $this->search($baseDn, $filter, $attributes, false, 0, $continueLastSearch, $dereferenceAliases);
             // As search(), an empty array means that the search failed (no result is a "count" of 0)
             $succeeded = $succeeded || $page !== [];
             unset($page['count']);

@@ -30,6 +30,17 @@ displayName: Jane Roe
 mail: jroe@example.com
 userPassword: jroe-secret
 
+# Not member of any group (without any alias)
+dn: cn=Max Outsider,ou=people,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: shadowAccount
+cn: Max Outsider
+sn: Outsider
+uid: mout
+displayName: Max Outsider
+mail: mout@example.com
+userPassword: mout-secret
+
 # Tree of the groups: a user is member of a group by means of an alias below the group
 
 dn: ou=IT-Services,dc=example,dc=com

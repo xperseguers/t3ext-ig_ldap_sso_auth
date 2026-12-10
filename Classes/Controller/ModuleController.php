@@ -774,7 +774,11 @@ class ModuleController extends ActionController
                 $query['filter'],
                 $query['attributes'],
                 $page,
-                self::PAGE_SIZE
+                self::PAGE_SIZE,
+                // Aliases are followed, the server may still return a user through several of them
+                static fn(array $ldapUser): string => strtolower((string)$ldapUser['dn']),
+                LdapListing::MAX_SCANNED_ENTRIES,
+                Ldap::DEREFERENCE_ALIASES_FOR_USERS
             );
             $ldapInstance->disconnect();
         }

@@ -40,6 +40,7 @@ final class LdapListing
      * @param callable(array<string, mixed>): string|null $identify Returns an identifier of the entry,
      *                                                               entries having an identifier already
      *                                                               seen are ignored (null to keep every entry)
+     * @param int $dereferenceAliases One of the constants LDAP_DEREF_*
      */
     public static function fetchPage(
         Ldap $ldap,
@@ -49,7 +50,8 @@ final class LdapListing
         int $page,
         int $pageSize,
         ?callable $identify = null,
-        int $maxScanned = self::MAX_SCANNED_ENTRIES
+        int $maxScanned = self::MAX_SCANNED_ENTRIES,
+        int $dereferenceAliases = LDAP_DEREF_NEVER
     ): LdapPage {
         $pageSize = max(1, $pageSize);
         $page = max(1, $page);
@@ -63,7 +65,7 @@ final class LdapListing
         $continueLastSearch = false;
 
         do {
-            $result = $ldap->search($baseDn, $filter, $attributes, false, 0, $continueLastSearch);
+            $result = $ldap->search($baseDn, $filter, $attributes, false, 0, $continueLastSearch, $dereferenceAliases);
             unset($result['count']);
             $continueLastSearch = true;
 

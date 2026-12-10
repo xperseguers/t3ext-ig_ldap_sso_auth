@@ -70,6 +70,9 @@
     "test": [
       "./vendor/bin/phpunit -c Tests/phpunit.xml.dist"
     ],
+    "test:openldap": [
+      "LDAP_HOST=${LDAP_HOST:-localhost} ./vendor/bin/phpunit -c Tests/phpunit-functional.xml.dist --group openldap"
+    ],
     "stan": [
       "./vendor/bin/phpstan analyse --memory-limit=1G"
     ]

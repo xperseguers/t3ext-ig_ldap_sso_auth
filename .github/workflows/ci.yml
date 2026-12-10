@@ -136,6 +136,46 @@ jobs:
         env:
           typo3DatabaseDriver: pdo_sqlite
 
+  openldap:
+    name: OpenLDAP integration tests (TYPO3 ${{ matrix.typo3-versions }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        typo3-versions: ['^13', '^14']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - name: Setup PHP version
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, ldap
+          tools: composer
+      - name: Get Composer Cache Directory
+        id: composer-cache
+        run: |
+          echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+      - name: Cache composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-openldap-${{ matrix.typo3-versions }}--${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-openldap-${{ matrix.typo3-versions }}-
+      - name: Install composer dependencies
+        run: |
+          composer require typo3/cms-core="${{ matrix.typo3-versions }}" --with-all-dependencies --no-progress --prefer-dist --optimize-autoloader
+      - name: Install and seed OpenLDAP
+        run: Build/openldap/install.sh
+      - name: Run functional tests against OpenLDAP
+        run: |
+          vendor/bin/phpunit -c Tests/phpunit-functional.xml.dist --group openldap
+        env:
+          typo3DatabaseDriver: pdo_sqlite
+          LDAP_HOST: localhost
+
   psr-4:
     name: Verify PSR-4 namespace correctness
     runs-on: ubuntu-latest

@@ -38,7 +38,8 @@ Base DN `dc=example,dc=com`.
 
 `ou=people` contains `newton` (`gravity`), `einstein` (`relativity`) and `tesla`
 (`alternating`), `ou=groups` contains `scientists` and `staff`, and `ou=bulk`
-contains 600 users (`bulk001` to `bulk600`).
+contains 600 users (`bulk001` to `bulk600`) and `ou=bulkgroups` 600 groups (`bulkgroup001` to
+`bulkgroup600`), the user `cn=Jane Roe,ou=people` being member of each of them.
 
 `ou=IT-Services,dc=example,dc=com` reproduces the directory of issue #231 (users
 `cn=John Doe`, `cn=Jimmy Newtron` and `cn=Jane Roe` in `ou=people`, member of the groups

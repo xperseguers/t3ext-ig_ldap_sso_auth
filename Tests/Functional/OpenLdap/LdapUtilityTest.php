@@ -161,6 +161,33 @@ class LdapUtilityTest extends FunctionalTestCase
         self::assertSame(1, $pages);
     }
 
+    #[Test]
+    public function paginationEndsWhenTheServerStopsBecauseOfItsSizeLimit(): void
+    {
+        $this->bindAsReader();
+        self::assertTrue($this->subject->search('ou=bulk,dc=example,dc=com', '(objectClass=inetOrgPerson)', ['uid']));
+        self::assertSame(500, $this->subject->getEntries()['count']);
+        self::assertTrue($this->subject->hasMoreEntries());
+        self::assertFalse($this->subject->wasSizeLimitExceeded());
+
+        self::assertTrue($this->subject->search('ou=bulk,dc=example,dc=com', '(objectClass=inetOrgPerson)', ['uid'], false, 0, 0, LDAP_DEREF_NEVER, true));
+        self::assertSame(0, $this->subject->getEntries()['count'] ?? 0);
+
+        // The last page is empty: there is no next page and the result is known to be incomplete
+        self::assertFalse($this->subject->hasMoreEntries());
+        self::assertTrue($this->subject->wasSizeLimitExceeded());
+    }
+
+    #[Test]
+    public function sizeLimitIsNotReportedWhenEveryEntryWasReturned(): void
+    {
+        $this->bindAsReader('bulkreader');
+
+        $this->fetchAllPages('ou=bulk,dc=example,dc=com', '(objectClass=inetOrgPerson)');
+
+        self::assertFalse($this->subject->wasSizeLimitExceeded());
+    }
+
     private function bindAsReader(string $name = 'reader'): void
     {
         self::assertTrue($this->subject->bind('cn=' . $name . ',dc=example,dc=com', $name));

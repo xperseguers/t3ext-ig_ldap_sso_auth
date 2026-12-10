@@ -265,6 +265,58 @@ class Ldap
     }
 
     /**
+     * Searches the LDAP server and follows the pages returned by the server, until
+     * every entry has been fetched.
+     *
+     * @param string|null $baseDn
+     * @param string|null $filter
+     * @param array<int, string> $attributes
+     * @param int $maxEntries Maximum number of entries to return, 0 for no limit
+     * @param bool|null $incomplete Is set to true if some entries are missing, either because
+     *                              $maxEntries has been reached or because the server refuses
+     *                              to return more entries (its size limit)
+     * @return array<int|string, mixed> Entries and their "count", or an empty array if the search failed, as @see search() does
+     */
+    public function searchAll(
+        ?string $baseDn = null,
+        ?string $filter = null,
+        array $attributes = [],
+        int $maxEntries = 0,
+        ?bool &$incomplete = null
+    ): array {
+        $incomplete = false;
+        $entries = [];
+        $succeeded = false;
+        $continueLastSearch = false;
+
+        do {
+            $page = $this->search($baseDn, $filter, $attributes, false, 0, $continueLastSearch);
+            // As search(), an empty array means that the search failed (no result is a "count" of 0)
+            $succeeded = $succeeded || $page !== [];
+            unset($page['count']);
+            foreach ($page as $entry) {
+                $entries[] = $entry;
+            }
+            $continueLastSearch = true;
+
+            if ($this->ldapUtility->wasSizeLimitExceeded()) {
+                $incomplete = true;
+            }
+            $hasMore = $page !== [] && $this->isPartialSearchResult();
+
+            if ($maxEntries > 0 && count($entries) >= $maxEntries) {
+                if (count($entries) > $maxEntries || $hasMore) {
+                    $incomplete = true;
+                }
+                $entries = array_slice($entries, 0, $maxEntries);
+                break;
+            }
+        } while ($hasMore);
+
+        return $succeeded ? array_merge(['count' => count($entries)], $entries) : [];
+    }
+
+    /**
      * Returns true if last call to @see search() returned a partial result set.
      * You should then call @see searchNext().
      *
@@ -273,6 +325,17 @@ class Ldap
     public function isPartialSearchResult(): bool
     {
         return $this->ldapUtility->hasMoreEntries();
+    }
+
+    /**
+     * Returns true if the server refused to return more entries during the last search
+     * (size limit), i.e., the result is incomplete.
+     *
+     * @return bool
+     */
+    public function wasSizeLimitExceeded(): bool
+    {
+        return $this->ldapUtility->wasSizeLimitExceeded();
     }
 
     /**

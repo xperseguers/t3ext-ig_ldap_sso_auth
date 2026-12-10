@@ -53,6 +53,11 @@ class LdapUtility
     public const MAX_ENTRIES = 500;
 
     /**
+     * LDAP result code "Size limit exceeded" (RFC 4511), not defined by the PHP extension.
+     */
+    protected const RESULT_SIZELIMIT_EXCEEDED = 4;
+
+    /**
      * LDAP Server charset
      * @var string
      */
@@ -103,6 +108,11 @@ class LdapUtility
      * @var string
      */
     protected ?string $paginationCookie = null;
+
+    /**
+     * @var bool
+     */
+    protected bool $sizeLimitExceeded = false;
 
     /**
      * Connects to an LDAP server.
@@ -353,6 +363,7 @@ class LdapUtility
                 // Reset the pagination cookie
                 $this->paginationCookie = null;
             }
+            $this->sizeLimitExceeded = false;
 
             $ldapControls = @ldap_read($this->connection, '', '(objectClass=*)', ['supportedControl']);
             if ($ldapControls !== false) {
@@ -405,6 +416,9 @@ class LdapUtility
         $entry = @ldap_first_entry($this->connection, $this->searchResult);
 
         if (!$entry) {
+            // Even an empty page tells whether there is a next one (or that the server stopped)
+            $this->updatePaginationState();
+
             return $entries;
         }
 
@@ -449,19 +463,12 @@ class LdapUtility
 
             // Should never happen unless pagination is not supported, for some odd reason
             if ($entries['count'] > static::MAX_ENTRIES) {
+                $this->sizeLimitExceeded = true;
                 break;
             }
         } while ($entry = @ldap_next_entry($this->connection, $entry));
 
-        if ($this->hasPagination) {
-            ldap_parse_result($this->connection, $this->searchResult, $errcode, $matcheddn, $errmsg, $referrals, $controls);
-            if (isset($controls[LDAP_CONTROL_PAGEDRESULTS]['value']['cookie'])) {
-                // You need to pass the cookie from the last call to the next one
-                $this->paginationCookie = $controls[LDAP_CONTROL_PAGEDRESULTS]['value']['cookie'];
-            } else {
-                $this->paginationCookie = null;
-            }
-        }
+        $this->updatePaginationState();
 
         $this->status['get_entries']['status'] = ldap_error($this->connection);
 
@@ -469,6 +476,41 @@ class LdapUtility
             // Convert LDAP result character set -> local character set
             ? $this->convertCharacterSetForArray($entries, $this->ldapCharacterSet, $this->typo3CharacterSet)
             : [];
+    }
+
+    /**
+     * Updates the pagination cookie and the size limit state from the result of the last search.
+     */
+    protected function updatePaginationState(): void
+    {
+        if (!$this->searchResult) {
+            return;
+        }
+
+        $errcode = 0;
+        $controls = [];
+        ldap_parse_result($this->connection, $this->searchResult, $errcode, $matcheddn, $errmsg, $referrals, $controls);
+
+        if ($errcode === static::RESULT_SIZELIMIT_EXCEEDED) {
+            $this->sizeLimitExceeded = true;
+        }
+
+        if ($this->hasPagination) {
+            // The cookie of the last call has to be passed to the next one
+            $this->paginationCookie = $controls[LDAP_CONTROL_PAGEDRESULTS]['value']['cookie'] ?? null;
+        }
+    }
+
+    /**
+     * Returns true if the server stopped returning entries because of its size limit (or if
+     * the number of entries of a page was too high for us) during the last search, i.e., the
+     * result is incomplete.
+     *
+     * @return bool
+     */
+    public function wasSizeLimitExceeded(): bool
+    {
+        return $this->sizeLimitExceeded;
     }
 
     /**

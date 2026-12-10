@@ -8,6 +8,13 @@ A hook lets you create custom
 
 	name = {hookName|myCustomHook;param1|value1;param2|<cn>}
 
+.. note::
+
+	This is the only hook of the extension which is not deprecated: all the others
+	have been replaced by :ref:`PSR-14 events <development-events>` (see
+	:ref:`Migrating from hooks to events <development-hooks-migration>`), but there
+	is no event for creating custom mapping markers.
+
 
 .. _development-extramergefield-syntax:
 

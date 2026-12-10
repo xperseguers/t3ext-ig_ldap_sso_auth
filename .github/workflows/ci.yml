@@ -67,9 +67,11 @@ jobs:
     name: PHP ${{ matrix.php-versions }} / TYPO3 ${{ matrix.typo3-versions }}
     runs-on: ubuntu-latest
     env:
-      # TYPO3 v12 (and older v13 patch releases) are flagged by security advisories,
-      # which would make Composer refuse to resolve them. We only test compatibility here.
-      COMPOSER_NO_SECURITY_BLOCKING: 1
+      # TYPO3 v12 is in ELTS mode: its security fixes are not publicly available, thus
+      # all releases are flagged by security advisories and Composer would refuse to
+      # resolve them. We only test compatibility here. Supported versions (v13, v14)
+      # are intentionally NOT exempted: an official fix is expected for them.
+      COMPOSER_NO_SECURITY_BLOCKING: ${{ matrix.typo3-versions == '^12' && '1' || '0' }}
     strategy:
       fail-fast: false
       matrix:

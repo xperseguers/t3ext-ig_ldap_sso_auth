@@ -914,8 +914,10 @@ class ModuleController extends ActionController
         string $search
     ): array {
         $action = $this->request->getControllerActionName();
-        $getUrl = function (int $page) use ($action, $configuration, $search): string {
-            $arguments = ['configuration' => $configuration];
+        // Not the object: it would be given as "Class:uid", which is not mapped back to the configuration
+        $configurationUid = (int)$configuration->getUid();
+        $getUrl = function (int $page) use ($action, $configurationUid, $search): string {
+            $arguments = ['configuration' => $configurationUid];
             if ($page > 1) {
                 $arguments['page'] = $page;
             }
@@ -937,7 +939,7 @@ class ModuleController extends ActionController
 
         // The search form (always) restarts from the first page
         $form = GetFormUtility::splitUrl(
-            $this->uriBuilder->reset()->uriFor($action, ['configuration' => $configuration]),
+            $this->uriBuilder->reset()->uriFor($action, ['configuration' => $configurationUid]),
             'search'
         );
 

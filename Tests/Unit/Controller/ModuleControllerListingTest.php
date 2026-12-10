@@ -114,7 +114,8 @@ class ModuleControllerListingTest extends TestCase
         $uriBuilder->method('reset')->willReturnSelf();
         $uriBuilder->method('uriFor')->willReturnCallback(
             static function (?string $action, array $arguments): string {
-                $arguments['configuration'] = $arguments['configuration']->getUid();
+                // The configuration has to be given as its UID, an object would be given as "Class:uid" in the URL
+                self::assertSame(3, $arguments['configuration']);
 
                 return '/m?' . http_build_query(['action' => $action] + $arguments);
             }

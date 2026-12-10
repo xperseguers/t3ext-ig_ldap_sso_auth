@@ -32,17 +32,20 @@ export DEBIAN_FRONTEND=noninteractive
     echo 'slapd slapd/no_configuration boolean false'
 } | $SUDO debconf-set-selections
 
-# The package lists of the mirrors are sometimes unavailable for a short time on CI runners
-for attempt in 1 2 3 4; do
+# Some runners come without any Ubuntu archive in their apt sources ("Unable to locate package"):
+# after a failure, add the official archive explicitly
+for attempt in 1 2 3; do
     if $SUDO apt-get update -qq -o Acquire::Retries=5 && $SUDO apt-get install -y -qq slapd ldap-utils; then
         break
     fi
-    if [ "$attempt" -eq 4 ]; then
+    if [ "$attempt" -eq 3 ]; then
         echo 'Could not install slapd' >&2
         exit 1
     fi
-    echo "Installation of slapd failed (attempt $attempt), retrying..." >&2
-    sleep $((attempt * 10))
+    echo "Installation of slapd failed (attempt $attempt), adding the Ubuntu archive and retrying..." >&2
+    . /etc/os-release
+    printf 'deb http://archive.ubuntu.com/ubuntu %s main universe\ndeb http://archive.ubuntu.com/ubuntu %s-updates main universe\ndeb http://security.ubuntu.com/ubuntu %s-security main universe\n' "$VERSION_CODENAME" "$VERSION_CODENAME" "$VERSION_CODENAME" | $SUDO tee /etc/apt/sources.list.d/fallback-ubuntu.list >/dev/null
+    sleep $((attempt * 5))
 done
 
 $SUDO service slapd start || $SUDO service slapd restart

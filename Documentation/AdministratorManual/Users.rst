@@ -37,6 +37,48 @@ your TYPO3 authentification.
 
 	ou=people,dc=example,dc=com
 
+.. _admin-manual-feusers-basedn-aliases:
+.. _admin-manual-beusers-basedn-aliases:
+
+.. tip::
+
+	**Users referenced by aliases (OpenLDAP)**
+
+	The entries found below the base DN may be *aliases* of the actual users (entries
+	of the object class ``alias`` having an attribute ``aliasedObjectName`` with the DN
+	of the user). This is a way to give access to TYPO3 only to the users who are
+	member of some groups, when the membership is expressed by an alias of the user
+	below the group:
+
+	::
+
+		ou=WWW,ou=IT-Services,dc=example,dc=com
+		├─ ou=group1/ou=typo3/ou=be/cn=John Doe       (alias of cn=John Doe,ou=people,...)
+		└─ ou=group2/ou=typo3/ou=be/cn=Jimmy Newtron   (alias of cn=Jimmy Newtron,ou=people,...)
+
+	The extension follows the aliases when it searches for users: use the tree of the
+	aliases as base DN (or a part of it, e.g., ``ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com``)
+	and a filter on the attributes of the actual users, as you would do in the directory
+	of the users::
+
+		(&(objectClass=shadowAccount)(uid={USERNAME}))
+
+	This applies to the authentication as well as to the import (command, Scheduler
+	task and backend module):
+
+	- Only the users referenced by the tree can be authenticated and are imported.
+	  A user who is not referenced anymore will be considered as missing (see the
+	  handling of missing users of the import).
+	- A user is found once, however many aliases point to it.
+	- The user is the actual entry: its DN (and attributes) are the ones of the
+	  user, not the ones of the alias.
+
+	.. note::
+
+		Aliases are **not** followed when searching for groups: the alias of a user
+		below a group may be what identifies the group (see
+		:ref:`the base DN of the groups <admin-manual-fegroups-basedn>`).
+
 
 .. _admin-manual-feusers-filter:
 .. _admin-manual-beusers-filter:

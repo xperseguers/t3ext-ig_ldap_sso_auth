@@ -188,7 +188,8 @@ class UserImportUtility
                 $query['attributes'],
                 false,
                 0,
-                $continueLastSearch
+                $continueLastSearch,
+                Ldap::DEREFERENCE_ALIASES_FOR_USERS
             );
             unset($ldapUsers['count']);
         }

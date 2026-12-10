@@ -299,6 +299,14 @@
         <source>Import LDAP groups (Backend)</source>
         <target state="final">Importér LDAP-grupper (backend)</target>
       </trans-unit>
+      <trans-unit id="module_import.incomplete.title">
+        <source>The list is incomplete</source>
+        <target state="needs-translation">The list is incomplete</target>
+      </trans-unit>
+      <trans-unit id="module_import.incomplete.message">
+        <source>Only %1$d entries are listed. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
+        <target state="needs-translation">Only %1$d entries are listed. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</target>
+      </trans-unit>
       <trans-unit id="module_import_groups.empty" approved="yes">
         <source>No groups found.</source>
         <target state="final">Ingen grupper fundet.</target>

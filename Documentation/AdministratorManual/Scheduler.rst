@@ -24,12 +24,23 @@ The options are the following:
 
 - **Context:** Choose to import only frontend users, backend users or both.
 
-- **Configuration:** Choose which configuration to use, or choose "All" to
-  automate import of users from all available configurations.
+- **Configuration:** Choose which configuration to use (its UID), or use "all"
+  (or 0) to automate import of users from all available configurations.
 
   .. tip::
 
-     Disabled configurations are not considered during automation.
+     Disabled and deleted configurations are not considered when using "all".
+     Moreover, a configuration created later on is automatically taken into
+     account, no need to create a new task.
+
+  The same applies to the command line:
+
+  .. code-block:: bash
+
+     vendor/bin/typo3 ldap:importusers all
+
+  If the import fails for a configuration, the other ones are still processed
+  and the command returns an error at the end.
 
 - **Handling of missing users:** What to do with users which are not found on
   the LDAP server anymore. They can be deleted, disabled or left as is.

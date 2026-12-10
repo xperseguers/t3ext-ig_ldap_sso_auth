@@ -86,6 +86,27 @@ class ConfigurationRepository
     }
 
     /**
+     * Returns all LDAP configurations which are neither disabled nor deleted.
+     *
+     * @return \Causal\IgLdapSsoAuth\Domain\Model\Configuration[]
+     */
+    public function findAllActive(): array
+    {
+        // Default restrictions of the query builder exclude disabled and deleted records
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getQueryBuilderForTable($this->table);
+
+        $rows = $queryBuilder
+            ->select('*')
+            ->from($this->table)
+            ->orderBy('sorting', 'ASC')
+            ->executeQuery()
+            ->fetchAllAssociative();
+
+        return $this->hydrateConfigurations($rows);
+    }
+
+    /**
      * @return array<Configuration>
      */
     public function findByFrontendAuthentication(): array

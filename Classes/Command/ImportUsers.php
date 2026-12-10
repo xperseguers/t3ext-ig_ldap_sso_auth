@@ -60,7 +60,7 @@ class ImportUsers extends Command
             ->addArgument(
                 'configuration',
                 InputArgument::REQUIRED,
-                'UID of the LDAP configuration to use'
+                'UID of the LDAP configuration to use, or "all" (or 0) to process every LDAP configuration'
             )
             ->addOption(
                 'mode',
@@ -106,18 +106,36 @@ class ImportUsers extends Command
         $this->io = new SymfonyStyle($input, $output);
         $this->io->title($this->getDescription());
 
-        $configuration = $this->configurationRepository->findByUid((int)$input->getArgument('configuration'));
-        if ($configuration === null) {
-            $this->io->error('Unknown configuration: ' . $input->getArgument('configuration'));
-            return Command::FAILURE;
+        $this->options = $input->getOptions();
+
+        $argument = strtolower(trim((string)$input->getArgument('configuration')));
+        if ($argument === 'all' || $argument === '0') {
+            $configurations = $this->configurationRepository->findAllActive();
+            if ($configurations === []) {
+                $this->io->warning('There is no LDAP configuration to process');
+                return Command::SUCCESS;
+            }
+        } else {
+            $configuration = $this->configurationRepository->findByUid((int)$argument);
+            if ($configuration === null) {
+                $this->io->error('Unknown configuration: ' . $input->getArgument('configuration'));
+                return Command::FAILURE;
+            }
+            $configurations = [$configuration];
         }
 
-        $this->options = $input->getOptions();
-        $this->configuration = $configuration;
+        // A failing configuration must not prevent the other ones from being processed
+        $result = Command::SUCCESS;
+        foreach ($configurations as $configuration) {
+            $this->configuration = $configuration;
+            $this->io->info('Importing users for configuration: ' . $configuration->getName());
 
-        $this->io->info('Importing users for configuration: ' . $configuration->getName());
+            if ($this->doImport() !== Command::SUCCESS) {
+                $result = Command::FAILURE;
+            }
+        }
 
-        return $this->doImport();
+        return $result;
     }
 
     /**

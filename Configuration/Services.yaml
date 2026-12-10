@@ -37,6 +37,12 @@ services:
         identifier: 'causal.ig_ldap_sso_auth.overrideIconOverlayListener'
         event: TYPO3\CMS\Core\Imaging\Event\ModifyRecordOverlayIconIdentifierEvent
 
+  Causal\IgLdapSsoAuth\EventListener\SudoModeVerifyEventListener:
+    tags:
+      - name: event.listener
+        identifier: 'causal.ig_ldap_sso_auth.sudoModeVerifyEventListener'
+        event: TYPO3\CMS\Backend\Security\SudoMode\Event\SudoModeVerifyEvent
+
   # Register command
   Causal\IgLdapSsoAuth\Command\ImportUsers:
     tags:

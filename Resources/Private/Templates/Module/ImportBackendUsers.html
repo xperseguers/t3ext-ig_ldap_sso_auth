@@ -11,12 +11,25 @@
     </h1>
     <ldap:flashMessages/>
 
+    <f:if condition="{listing}">
+        <f:render partial="ListingSearch" arguments="{listing: listing}"/>
+    </f:if>
+
     <f:if condition="{users}">
         <f:then>
+            <f:render partial="ListingPagination" arguments="{listing: listing}"/>
             <f:render partial="LdapUsers" arguments="{_all}"/>
+            <f:render partial="ListingPagination" arguments="{listing: listing}"/>
         </f:then>
         <f:else>
-            <f:translate key="module_import_users.empty"/>
+            <f:if condition="{listing.search}">
+                <f:then>
+                    <f:translate key="module_import.listing.noresult" arguments="{0: listing.search}"/>
+                </f:then>
+                <f:else>
+                    <f:translate key="module_import_users.empty"/>
+                </f:else>
+            </f:if>
         </f:else>
     </f:if>
 </f:section>

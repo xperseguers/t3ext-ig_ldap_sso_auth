@@ -26,6 +26,9 @@ use Causal\IgLdapSsoAuth\Library\Authentication;
 use Causal\IgLdapSsoAuth\Library\Configuration;
 use Causal\IgLdapSsoAuth\Library\Ldap;
 use Causal\IgLdapSsoAuth\Utility\CompatUtility;
+use Causal\IgLdapSsoAuth\Utility\GetFormUtility;
+use Causal\IgLdapSsoAuth\Utility\LdapListing;
+use Causal\IgLdapSsoAuth\Utility\LdapPage;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
@@ -50,11 +53,9 @@ use TYPO3\CMS\Fluid\View\FluidViewFactory;
 class ModuleController extends ActionController
 {
     /**
-     * Current implementation does not properly handle very large data sets due to memory
-     * consumption and waiting time until the list starts to be "displayed". Instead of
-     * waiting forever or drive code to a memory exhaustion, better stop sooner than later.
+     * Number of users or groups listed on a page.
      */
-    private const MAX_LISTED_ENTRIES = 2000;
+    private const PAGE_SIZE = 50;
 
     protected ?ModuleTemplate $moduleTemplate = null;
 
@@ -234,10 +235,14 @@ class ModuleController extends ActionController
      * Import frontend users action.
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration|null $configuration
+     * @param int $page Number of the page of the list
+     * @param string $search Term restricting the list
      * @return ResponseInterface
      */
     public function importFrontendUsersAction(
-        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null
+        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null,
+        int $page = 1,
+        string $search = ''
     ): ResponseInterface {
         // If configuration has been deleted
         if ($configuration === null) {
@@ -252,8 +257,9 @@ class ModuleController extends ActionController
         if ($this->checkLdapConnection()) {
             $this->loadJavaScriptModule('import');
 
-            $users = $this->getAvailableUsers($configuration, 'fe');
-            $values['users'] = $users;
+            $listing = $this->getAvailableUsers($configuration, 'fe', $page, $search);
+            $values['users'] = $listing['users'];
+            $values['listing'] = $listing['listing'];
         }
 
         $this->moduleTemplate->assignMultiple($values);
@@ -264,10 +270,14 @@ class ModuleController extends ActionController
      * Import backend users action.
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration|null $configuration
+     * @param int $page Number of the page of the list
+     * @param string $search Term restricting the list
      * @return ResponseInterface
      */
     public function importBackendUsersAction(
-        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null
+        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null,
+        int $page = 1,
+        string $search = ''
     ): ResponseInterface {
         // If configuration has been deleted
         if ($configuration === null) {
@@ -282,8 +292,9 @@ class ModuleController extends ActionController
         if ($this->checkLdapConnection()) {
             $this->loadJavaScriptModule('import');
 
-            $users = $this->getAvailableUsers($configuration, 'be');
-            $values['users'] = $users;
+            $listing = $this->getAvailableUsers($configuration, 'be', $page, $search);
+            $values['users'] = $listing['users'];
+            $values['listing'] = $listing['listing'];
         }
 
         $this->moduleTemplate->assignMultiple($values);
@@ -294,10 +305,14 @@ class ModuleController extends ActionController
      * Import frontend user groups action.
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration|null $configuration
+     * @param int $page Number of the page of the list
+     * @param string $search Term restricting the list
      * @return ResponseInterface
      */
     public function importFrontendUserGroupsAction(
-        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null
+        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null,
+        int $page = 1,
+        string $search = ''
     ): ResponseInterface {
         // If configuration has been deleted
         if ($configuration === null) {
@@ -312,8 +327,9 @@ class ModuleController extends ActionController
         if ($this->checkLdapConnection()) {
             $this->loadJavaScriptModule('import');
 
-            $groups = $this->getAvailableUserGroups($configuration, 'fe');
-            $values['groups'] = $groups;
+            $listing = $this->getAvailableUserGroups($configuration, 'fe', $page, $search);
+            $values['groups'] = $listing['groups'];
+            $values['listing'] = $listing['listing'];
         }
 
         $this->moduleTemplate->assignMultiple($values);
@@ -324,10 +340,14 @@ class ModuleController extends ActionController
      * Import backend user groups action.
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration|null $configuration
+     * @param int $page Number of the page of the list
+     * @param string $search Term restricting the list
      * @return ResponseInterface
      */
     public function importBackendUserGroupsAction(
-        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null
+        ?\Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration = null,
+        int $page = 1,
+        string $search = ''
     ): ResponseInterface {
         // If configuration has been deleted
         if ($configuration === null) {
@@ -342,8 +362,9 @@ class ModuleController extends ActionController
         if ($this->checkLdapConnection()) {
             $this->loadJavaScriptModule('import');
 
-            $groups = $this->getAvailableUserGroups($configuration, 'be');
-            $values['groups'] = $groups;
+            $listing = $this->getAvailableUserGroups($configuration, 'be', $page, $search);
+            $values['groups'] = $listing['groups'];
+            $values['listing'] = $listing['listing'];
         }
 
         $this->moduleTemplate->assignMultiple($values);
@@ -721,15 +742,19 @@ class ModuleController extends ActionController
     }
 
     /**
-     * Returns the LDAP users with information merged with local TYPO3 users.
+     * Returns a page of the LDAP users with information merged with local TYPO3 users.
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration
      * @param string $mode
-     * @return array<array<string, mixed>>
+     * @param int $page
+     * @param string $search
+     * @return array{users: array<array<string, mixed>>, listing: array<string, mixed>}
      */
     protected function getAvailableUsers(
         \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration,
-        string $mode
+        string $mode,
+        int $page = 1,
+        string $search = ''
     ): array {
         /** @var \Causal\IgLdapSsoAuth\Utility\UserImportUtility $importUtility */
         $importUtility = GeneralUtility::makeInstance(
@@ -738,115 +763,120 @@ class ModuleController extends ActionController
             $mode
         );
 
-        $ldapInstance = Ldap::getInstance();
-        $ldapInstance->connect(Configuration::getLdapConfiguration());
-        $ldapUsers = $importUtility->fetchLdapUsers(false, $ldapInstance);
+        $ldapPage = new LdapPage([], 0, 1, self::PAGE_SIZE);
+        $query = $importUtility->getLdapUsersQuery($search);
+        if ($query !== null) {
+            $ldapInstance = Ldap::getInstance();
+            $ldapInstance->connect(Configuration::getLdapConfiguration());
+            $ldapPage = LdapListing::fetchPage(
+                $ldapInstance,
+                $query['baseDn'],
+                $query['filter'],
+                $query['attributes'],
+                $page,
+                self::PAGE_SIZE
+            );
+            $ldapInstance->disconnect();
+        }
 
         $users = [];
-        $incomplete = $ldapInstance->wasSizeLimitExceeded();
-        $numberOfUsers = 0;
         $config = ($mode === 'be')
             ? Configuration::getBackendConfiguration()
             : Configuration::getFrontendConfiguration();
         $userTable = $importUtility->getUserTable();
+        $typo3Users = $importUtility->fetchTypo3Users($ldapPage->entries);
+        foreach ($ldapPage->entries as $index => $ldapUser) {
+            // Merge LDAP and TYPO3 information
+            $disableField = $GLOBALS['TCA'][$userTable]['ctrl']['enablecolumns']['disabled'] ?? '';
+            $user = Authentication::merge(
+                $ldapUser,
+                $typo3Users[$index],
+                $config['users']['mapping'],
+                false,
+                $disableField
+            );
 
-        do {
-            $numberOfUsers += count($ldapUsers);
-            $typo3Users = $importUtility->fetchTypo3Users($ldapUsers);
-            foreach ($ldapUsers as $index => $ldapUser) {
-                // Merge LDAP and TYPO3 information
-                $disableField = $GLOBALS['TCA'][$userTable]['ctrl']['enablecolumns']['disabled'] ?? '';
-                $user = Authentication::merge(
-                    $ldapUser,
-                    $typo3Users[$index],
-                    $config['users']['mapping'],
-                    false,
-                    $disableField
-                );
-
-                // Attempt to free memory by unsetting fields which are unused in the view
-                $keepKeys = ['uid', 'pid', 'deleted', 'admin', 'name', 'realName', 'tx_igldapssoauth_dn'];
-                $keys = array_keys($user);
-                foreach ($keys as $key) {
-                    if (!in_array($key, $keepKeys)) {
-                        unset($user[$key]);
-                    }
+            // Attempt to free memory by unsetting fields which are unused in the view
+            $keepKeys = ['uid', 'pid', 'deleted', 'admin', 'name', 'realName', 'tx_igldapssoauth_dn'];
+            $keys = array_keys($user);
+            foreach ($keys as $key) {
+                if (!in_array($key, $keepKeys)) {
+                    unset($user[$key]);
                 }
-
-                $users[] = $user;
             }
 
-            // Free memory before going on
-            $typo3Users = null;
-            $ldapUsers = null;
-
-            // See the comment of the constant
-            if (count($users) >= self::MAX_LISTED_ENTRIES) {
-                $incomplete = $incomplete || $importUtility->hasMoreLdapUsers($ldapInstance);
-                break;
-            }
-
-            $ldapUsers = $importUtility->hasMoreLdapUsers($ldapInstance)
-                ? $importUtility->fetchLdapUsers(true, $ldapInstance)
-                : [];
-            $incomplete = $incomplete || $ldapInstance->wasSizeLimitExceeded();
-        } while (!empty($ldapUsers));
-
-        $ldapInstance->disconnect();
-
-        if ($incomplete) {
-            $this->warnAboutIncompleteList(count($users));
+            $users[] = $user;
         }
 
-        return $users;
+        if ($ldapPage->incomplete) {
+            $this->warnAboutIncompleteList($ldapPage->total);
+        }
+
+        return [
+            'users' => $users,
+            'listing' => $this->buildListing($configuration, $ldapPage, $search),
+        ];
     }
 
     /**
-     * Returns the LDAP user groups with information merged with local TYPO3 user groups.
+     * Returns a page of the LDAP user groups with information merged with local TYPO3 user groups.
      *
      * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration
      * @param string $mode
-     * @return array<array<string, mixed>>
+     * @param int $page
+     * @param string $search
+     * @return array{groups: array<array<string, mixed>>, listing: array<string, mixed>}
      */
     protected function getAvailableUserGroups(
         \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration,
-        string $mode
+        string $mode,
+        int $page = 1,
+        string $search = ''
     ): array {
-        $userGroups = [];
         $config = ($mode === 'be')
             ? Configuration::getBackendConfiguration()
             : Configuration::getFrontendConfiguration();
+        $mapping = $config['groups']['mapping'];
+        $typo3GroupPid = Configuration::getPid($mapping);
+        $table = ($mode === 'be') ? 'be_groups' : 'fe_groups';
 
-        $ldapGroups = [];
+        $ldapPage = new LdapPage([], 0, 1, self::PAGE_SIZE);
         if (!empty($config['groups']['basedn'])) {
-            $filter = Configuration::replaceFilterMarkers($config['groups']['filter']);
-            $attributes = Configuration::getLdapAttributes($config['groups']['mapping']);
+            $attributes = Configuration::getLdapAttributes($mapping);
+            $filter = LdapListing::buildSearchFilter(
+                Configuration::replaceFilterMarkers($config['groups']['filter']),
+                $attributes,
+                $search
+            );
             $ldapInstance = Ldap::getInstance();
             $ldapInstance->connect(Configuration::getLdapConfiguration());
-            $ldapGroups = $ldapInstance->searchAll($config['groups']['basedn'], $filter, $attributes, self::MAX_LISTED_ENTRIES, $incomplete);
+            $ldapPage = LdapListing::fetchPage(
+                $ldapInstance,
+                $config['groups']['basedn'],
+                $filter,
+                $attributes,
+                $page,
+                self::PAGE_SIZE,
+                // A group may be returned by LDAP once per member (e.g., when using aliases)
+                static fn(array $ldapGroup): string => strtolower(Authentication::getMappedGroupDn($ldapGroup, $mapping, (int)$typo3GroupPid))
+            );
             $ldapInstance->disconnect();
-            unset($ldapGroups['count']);
-            if ($incomplete) {
-                $this->warnAboutIncompleteList(count($ldapGroups));
-            }
         }
 
         // Populate an array of TYPO3 group records corresponding to the LDAP groups
         // If a given LDAP group has no associated group in TYPO3, a fresh record
         // will be created so that $ldapGroups[i] <=> $typo3Groups[i]
-        $typo3GroupPid = Configuration::getPid($config['groups']['mapping']);
-        $table = ($mode === 'be') ? 'be_groups' : 'fe_groups';
-        // A group may be returned by LDAP once per member (e.g., when using aliases)
-        $ldapGroups = Authentication::removeDuplicateLdapGroups($ldapGroups, $config['groups']['mapping'], (int)$typo3GroupPid);
+        $ldapGroups = $ldapPage->entries;
         $typo3Groups = Authentication::getTypo3Groups(
             $ldapGroups,
             $table,
             $typo3GroupPid,
-            $config['groups']['mapping']
+            $mapping
         );
 
+        $userGroups = [];
         foreach ($ldapGroups as $index => $ldapGroup) {
-            $userGroup = Authentication::merge($ldapGroup, $typo3Groups[$index], $config['groups']['mapping']);
+            $userGroup = Authentication::merge($ldapGroup, $typo3Groups[$index], $mapping);
 
             // Attempt to free memory by unsetting fields which are unused in the view
             $keepKeys = ['uid', 'pid', 'deleted', 'title', 'tx_igldapssoauth_dn'];
@@ -860,7 +890,74 @@ class ModuleController extends ActionController
             $userGroups[] = $userGroup;
         }
 
-        return $userGroups;
+        if ($ldapPage->incomplete) {
+            $this->warnAboutIncompleteList($ldapPage->total);
+        }
+
+        return [
+            'groups' => $userGroups,
+            'listing' => $this->buildListing($configuration, $ldapPage, $search),
+        ];
+    }
+
+    /**
+     * Returns what the view needs to show the search form and the pagination of a list.
+     *
+     * @param \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration
+     * @param LdapPage $ldapPage
+     * @param string $search
+     * @return array<string, mixed>
+     */
+    protected function buildListing(
+        \Causal\IgLdapSsoAuth\Domain\Model\Configuration $configuration,
+        LdapPage $ldapPage,
+        string $search
+    ): array {
+        $action = $this->request->getControllerActionName();
+        $getUrl = function (int $page) use ($action, $configuration, $search): string {
+            $arguments = ['configuration' => $configuration];
+            if ($page > 1) {
+                $arguments['page'] = $page;
+            }
+            if ($search !== '') {
+                $arguments['search'] = $search;
+            }
+
+            return $this->uriBuilder->reset()->uriFor($action, $arguments);
+        };
+
+        $currentPage = $ldapPage->page;
+        $numberOfPages = $ldapPage->getNumberOfPages();
+        $pages = [];
+        foreach (LdapListing::getPageNumbers($currentPage, $numberOfPages) as $number) {
+            $pages[] = $number === null
+                ? ['ellipsis' => true]
+                : ['number' => $number, 'url' => $getUrl($number), 'current' => $number === $currentPage];
+        }
+
+        // The search form (always) restarts from the first page
+        $form = GetFormUtility::splitUrl(
+            $this->uriBuilder->reset()->uriFor($action, ['configuration' => $configuration]),
+            'search'
+        );
+
+        return [
+            'search' => $search,
+            'total' => $ldapPage->total,
+            'firstItem' => $ldapPage->getFirstItem(),
+            'lastItem' => $ldapPage->getLastItem(),
+            'currentPage' => $currentPage,
+            'numberOfPages' => $numberOfPages,
+            'pages' => $pages,
+            'firstUrl' => $currentPage > 1 ? $getUrl(1) : '',
+            'previousUrl' => $currentPage > 1 ? $getUrl($currentPage - 1) : '',
+            'nextUrl' => $currentPage < $numberOfPages ? $getUrl($currentPage + 1) : '',
+            'lastUrl' => $currentPage < $numberOfPages ? $getUrl($numberOfPages) : '',
+            'searchFormAction' => $form['action'],
+            'searchHiddenFields' => $form['hiddenFields'],
+            'searchFieldName' => $form['fieldName'],
+            'resetUrl' => $search !== '' ? $form['action'] . ($form['hiddenFields'] !== [] ? '?' . http_build_query($form['hiddenFields']) : '') : '',
+        ];
     }
 
     /**
@@ -997,7 +1094,7 @@ class ModuleController extends ActionController
     protected function warnAboutIncompleteList(int $numberOfEntries): void
     {
         $this->addFlashMessage(
-            $this->translate('module_import.incomplete.message', [$numberOfEntries, self::MAX_LISTED_ENTRIES]),
+            $this->translate('module_import.incomplete.message', [$numberOfEntries, LdapListing::MAX_SCANNED_ENTRIES]),
             $this->translate('module_import.incomplete.title'),
             ContextualFeedbackSeverity::WARNING
         );

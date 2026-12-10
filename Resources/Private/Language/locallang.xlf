@@ -237,7 +237,40 @@
 				<source>The list is incomplete</source>
 			</trans-unit>
 			<trans-unit id="module_import.incomplete.message">
-				<source>Only %1$d entries are listed. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
+				<source>Only %1$d entries are taken into account. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use the search or a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
+			</trans-unit>
+			<trans-unit id="module_import.search.label">
+				<source>Search</source>
+			</trans-unit>
+			<trans-unit id="module_import.search.placeholder">
+				<source>Search by name, username, e-mail...</source>
+			</trans-unit>
+			<trans-unit id="module_import.search.submit">
+				<source>Search</source>
+			</trans-unit>
+			<trans-unit id="module_import.search.reset">
+				<source>Clear search</source>
+			</trans-unit>
+			<trans-unit id="module_import.listing.noresult">
+				<source>No entry found for "%s".</source>
+			</trans-unit>
+			<trans-unit id="module_import.listing.summary">
+				<source>%1$d to %2$d of %3$d</source>
+			</trans-unit>
+			<trans-unit id="module_import.pagination.label">
+				<source>Pagination</source>
+			</trans-unit>
+			<trans-unit id="module_import.pagination.first">
+				<source>First page</source>
+			</trans-unit>
+			<trans-unit id="module_import.pagination.previous">
+				<source>Previous page</source>
+			</trans-unit>
+			<trans-unit id="module_import.pagination.next">
+				<source>Next page</source>
+			</trans-unit>
+			<trans-unit id="module_import.pagination.last">
+				<source>Last page</source>
 			</trans-unit>
 			<trans-unit id="module_import_groups.empty">
 				<source>No groups found.</source>

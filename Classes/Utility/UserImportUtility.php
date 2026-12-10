@@ -137,6 +137,35 @@ class UserImportUtility
     }
 
     /**
+     * Returns the parameters of the LDAP search for the users.
+     *
+     * @param string $searchTerm Restricts the users to the ones having this term in their name, ...
+     * @return array{baseDn: string, filter: string, attributes: array<int, string>}|null null if no base DN is configured
+     */
+    public function getLdapUsersQuery(string $searchTerm = ''): ?array
+    {
+        if (empty($this->configuration['users']['basedn'])) {
+            return null;
+        }
+
+        $filter = Configuration::replaceFilterMarkers($this->configuration['users']['filter']);
+        $mappedAttributes = Configuration::getLdapAttributes($this->configuration['users']['mapping']);
+        if (Configuration::hasExtendedMapping($this->configuration['users']['mapping'])) {
+            // Fetch all attributes so that hooks may do whatever they want on any LDAP attribute
+            $attributes = [];
+        } else {
+            // Optimize the LDAP call by retrieving only attributes in use for the mapping
+            $attributes = $mappedAttributes;
+        }
+
+        return [
+            'baseDn' => $this->configuration['users']['basedn'],
+            'filter' => LdapListing::buildSearchFilter($filter, $mappedAttributes, $searchTerm),
+            'attributes' => $attributes,
+        ];
+    }
+
+    /**
      * Fetches all possible LDAP/AD users for a given configuration and context.
      *
      * @param bool $continueLastSearch
@@ -151,19 +180,12 @@ class UserImportUtility
             return $ldapUsers;
         }
 
-        if (!empty($this->configuration['users']['basedn'])) {
-            $filter = Configuration::replaceFilterMarkers($this->configuration['users']['filter']);
-            if (Configuration::hasExtendedMapping($this->configuration['users']['mapping'])) {
-                // Fetch all attributes so that hooks may do whatever they want on any LDAP attribute
-                $attributes = [];
-            } else {
-                // Optimize the LDAP call by retrieving only attributes in use for the mapping
-                $attributes = Configuration::getLdapAttributes($this->configuration['users']['mapping']);
-            }
+        $query = $this->getLdapUsersQuery();
+        if ($query !== null) {
             $ldapUsers = $ldapInstance->search(
-                $this->configuration['users']['basedn'],
-                $filter,
-                $attributes,
+                $query['baseDn'],
+                $query['filter'],
+                $query['attributes'],
                 false,
                 0,
                 $continueLastSearch

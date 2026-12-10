@@ -1,0 +1,57 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<f:if condition="{listing.total}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 my-3 tx-igldapssoauth-pagination">
+        <span class="tx-igldapssoauth-summary">
+            <f:translate key="module_import.listing.summary" extensionName="IgLdapSsoAuth"
+                         arguments="{0: listing.firstItem, 1: listing.lastItem, 2: listing.total}"/>
+        </span>
+        <f:if condition="{listing.numberOfPages} > 1">
+            <nav aria-label="{f:translate(key:'module_import.pagination.label', extensionName:'IgLdapSsoAuth')}">
+                <ul class="pagination mb-0">
+                    <f:if condition="{listing.firstUrl}">
+                        <f:then>
+                            <li class="page-item"><a class="page-link" href="{listing.firstUrl}" title="{f:translate(key:'module_import.pagination.first', extensionName:'IgLdapSsoAuth')}">&laquo;</a></li>
+                            <li class="page-item"><a class="page-link" href="{listing.previousUrl}" title="{f:translate(key:'module_import.pagination.previous', extensionName:'IgLdapSsoAuth')}">&lsaquo;</a></li>
+                        </f:then>
+                        <f:else>
+                            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                            <li class="page-item disabled"><span class="page-link">&lsaquo;</span></li>
+                        </f:else>
+                    </f:if>
+                    <f:for each="{listing.pages}" as="page">
+                        <f:if condition="{page.ellipsis}">
+                            <f:then>
+                                <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                            </f:then>
+                            <f:else>
+                                <f:if condition="{page.current}">
+                                    <f:then>
+                                        <li class="page-item active" aria-current="page"><span class="page-link">{page.number}</span></li>
+                                    </f:then>
+                                    <f:else>
+                                        <li class="page-item"><a class="page-link" href="{page.url}">{page.number}</a></li>
+                                    </f:else>
+                                </f:if>
+                            </f:else>
+                        </f:if>
+                    </f:for>
+                    <f:if condition="{listing.nextUrl}">
+                        <f:then>
+                            <li class="page-item"><a class="page-link" href="{listing.nextUrl}" title="{f:translate(key:'module_import.pagination.next', extensionName:'IgLdapSsoAuth')}">&rsaquo;</a></li>
+                            <li class="page-item"><a class="page-link" href="{listing.lastUrl}" title="{f:translate(key:'module_import.pagination.last', extensionName:'IgLdapSsoAuth')}">&raquo;</a></li>
+                        </f:then>
+                        <f:else>
+                            <li class="page-item disabled"><span class="page-link">&rsaquo;</span></li>
+                            <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                        </f:else>
+                    </f:if>
+                </ul>
+            </nav>
+        </f:if>
+    </div>
+</f:if>
+
+</html>

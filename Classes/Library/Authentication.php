@@ -703,7 +703,7 @@ class Authentication
      * @param int $pid
      * @return string
      */
-    protected static function getMappedGroupDn(array $ldapGroup, array $mapping, int $pid): string
+    public static function getMappedGroupDn(array $ldapGroup, array $mapping, int $pid): string
     {
         $dn = (string)$ldapGroup['dn'];
         if (!isset($mapping['tx_igldapssoauth_dn.'])) {

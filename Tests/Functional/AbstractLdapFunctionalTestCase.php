@@ -68,7 +68,9 @@ abstract class AbstractLdapFunctionalTestCase extends FunctionalTestCase
 
         $this->configureExtension();
         $this->setUpFrontendEnvironment();
-        $this->installDirectory(new FakeLdapUtility());
+        if ($this->usesFakeDirectory()) {
+            $this->installDirectory(new FakeLdapUtility());
+        }
     }
 
     protected function tearDown(): void
@@ -80,6 +82,15 @@ abstract class AbstractLdapFunctionalTestCase extends FunctionalTestCase
         $_SERVER = $this->originalServer;
 
         parent::tearDown();
+    }
+
+    /**
+     * Returns whether the extension should talk to the in-memory directory (default) or
+     * to a real LDAP server (override to return false, see Build/openldap).
+     */
+    protected function usesFakeDirectory(): bool
+    {
+        return true;
     }
 
     /**

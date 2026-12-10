@@ -40,6 +40,8 @@ class FakeLdapUtility extends LdapUtility
 
     private bool $connected = false;
 
+    private ?\Throwable $searchFailure = null;
+
     /** @var list<array{string|null, string|null, array<int, string>}> Base DN, filter and attributes of every search */
     private array $searches = [];
 
@@ -98,6 +100,16 @@ class FakeLdapUtility extends LdapUtility
     public function setReachable(bool $reachable): self
     {
         $this->reachable = $reachable;
+
+        return $this;
+    }
+
+    /**
+     * Makes every search throw the given exception (or work again with null).
+     */
+    public function failOnSearch(?\Throwable $failure): self
+    {
+        $this->searchFailure = $failure;
 
         return $this;
     }
@@ -170,6 +182,9 @@ class FakeLdapUtility extends LdapUtility
         int $dereferenceAliases = LDAP_DEREF_NEVER,
         bool $continueLastSearch = false
     ): bool {
+        if ($this->searchFailure !== null) {
+            throw $this->searchFailure;
+        }
         $this->searches[] = [$baseDn, $filter, $attributes];
         $this->result = [];
 

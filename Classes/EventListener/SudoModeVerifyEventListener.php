@@ -18,51 +18,83 @@ declare(strict_types=1);
 namespace Causal\IgLdapSsoAuth\EventListener;
 
 use Causal\IgLdapSsoAuth\Domain\Repository\ConfigurationRepository;
-use Causal\IgLdapSsoAuth\Exception\UnresolvedPhpDependencyException;
 use Causal\IgLdapSsoAuth\Library\Configuration;
 use Causal\IgLdapSsoAuth\Library\Ldap;
 use Causal\IgLdapSsoAuth\Utility\CompatUtility;
+use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Backend\Security\SudoMode\Event\SudoModeVerifyEvent;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 
+/**
+ * Verifies the password entered for the sudo mode (step-up authentication) against
+ * the LDAP server(s) for the current backend user.
+ *
+ * If the password is not verified by LDAP, TYPO3 falls back to its own check.
+ */
 final class SudoModeVerifyEventListener
 {
     public function __construct(
-        protected ConfigurationRepository $configurationRepository,
-        protected Ldap $ldapInstance,
-        protected array $extensionConfiguration,
-    ) {
-    }
+        private readonly ConfigurationRepository $configurationRepository,
+        private readonly ExtensionConfiguration $extensionConfiguration,
+        private readonly LoggerInterface $logger
+    ) {}
 
     public function __invoke(SudoModeVerifyEvent $event): void
     {
-        // SSO for BE means the user has to use the install tool password
-        if (!$event->isUseInstallToolPassword() && !$this->extensionConfiguration['enableBESSO']) {
-            foreach ($this->configurationRepository->findAll() as $configurationRecord) {
-                Configuration::initialize(CompatUtility::getTypo3Mode('BE'), $configurationRecord);
-                if (!Configuration::isEnabledForCurrentHost()) {
-                    continue;
-                }
+        if ($event->isVerified() || $event->isUseInstallToolPassword()) {
+            return;
+        }
 
-                try {
-                    $username = $GLOBALS['BE_USER']->user[$GLOBALS['BE_USER']->username_column ?? 'username'];
-                    if ($username && Configuration::getValue('forceLowerCaseUsername')) {
-                        // Possible enhancement: use \TYPO3\CMS\Core\Charset\CharsetConverter::conv_case instead
-                        $username = strtolower($username);
-                    }
-                    if ($username && $this->ldapInstance->connect(Configuration::getLdapConfiguration())) {
-                        $isValid = (false !== $this->ldapInstance->validateUser(
-                            $username,
-                            $event->getPassword(),
-                            Configuration::getBackendConfiguration()['users']['basedn'] ?? '',
-                            Configuration::getBackendConfiguration()['users']['filter'] ?? ''
-                        ));
-                        if (true === $isValid) {
-                            $event->setVerified(true);
-                            break;
-                        }
-                    }
-                } catch (UnresolvedPhpDependencyException $e) {
+        // With SSO, users do not authenticate with a password, so there is nothing we may
+        // verify against LDAP: the install tool password has to be used instead
+        $settings = $this->extensionConfiguration->get('ig_ldap_sso_auth');
+        if ($settings['enableBESSO'] ?? false) {
+            return;
+        }
+
+        $backendUser = $GLOBALS['BE_USER'] ?? null;
+        $username = (string)($backendUser?->user[$backendUser->username_column ?? 'username'] ?? '');
+        if ($username === '') {
+            return;
+        }
+
+        foreach ($this->configurationRepository->findAll() as $configurationRecord) {
+            // Note: this changes the (static) configuration used by the extension
+            Configuration::initialize(CompatUtility::getTypo3Mode('BE'), $configurationRecord);
+            if (!Configuration::isEnabledForCurrentHost()) {
+                continue;
+            }
+
+            $backendConfiguration = Configuration::getBackendConfiguration();
+            $baseDn = $backendConfiguration['users']['basedn'] ?? '';
+            $filter = $backendConfiguration['users']['filter'] ?? '';
+            if ($baseDn === '' || $filter === '') {
+                // Backend users are not handled by this configuration
+                continue;
+            }
+
+            if (Configuration::getValue('forceLowerCaseUsername')) {
+                $username = strtolower($username);
+            }
+
+            $ldap = Ldap::getInstance();
+            try {
+                if (
+                    $ldap->connect(Configuration::getLdapConfiguration())
+                    && $ldap->validateUser($username, $event->getPassword(), $baseDn, $filter) !== false
+                ) {
+                    $event->setVerified(true);
+                    return;
                 }
+            } catch (\Throwable $e) {
+                // Do not break the sudo mode dialog because of an unavailable LDAP server, TYPO3
+                // falls back to its own verification
+                $this->logger->error('Could not verify the sudo mode password with LDAP: ' . $e->getMessage(), [
+                    'configuration' => $configurationRecord->getUid(),
+                    'exception' => $e,
+                ]);
+            } finally {
+                $ldap->disconnect();
             }
         }
     }

@@ -1,0 +1,31 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"
+      xmlns:f="http://typo3.org/ns/TYPO3/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+
+<form method="get" action="{listing.searchFormAction}" class="mb-3" id="tx-igldapssoauth-searchform">
+    <f:for each="{listing.searchHiddenFields}" key="name" as="value">
+        <input type="hidden" name="{name}" value="{value}"/>
+    </f:for>
+    <div class="row g-2 align-items-center">
+        <div class="col-12 col-md-6 col-lg-4">
+            <label class="visually-hidden" for="tx-igldapssoauth-search">
+                <f:translate key="module_import.search.label" extensionName="IgLdapSsoAuth"/>
+            </label>
+            <input type="search" class="form-control" id="tx-igldapssoauth-search"
+                   name="{listing.searchFieldName}" value="{listing.search}"
+                   placeholder="{f:translate(key:'module_import.search.placeholder', extensionName:'IgLdapSsoAuth')}"/>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-default">
+                <f:translate key="module_import.search.submit" extensionName="IgLdapSsoAuth"/>
+            </button>
+            <f:if condition="{listing.resetUrl}">
+                <a class="btn btn-link" href="{listing.resetUrl}">
+                    <f:translate key="module_import.search.reset" extensionName="IgLdapSsoAuth"/>
+                </a>
+            </f:if>
+        </div>
+    </div>
+</form>
+
+</html>

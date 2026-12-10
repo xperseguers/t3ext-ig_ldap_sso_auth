@@ -95,3 +95,14 @@ objectClass: alias
 objectClass: extensibleObject
 cn: Jimmy Newtron
 aliasedObjectName: cn=Jimmy Newtron,ou=people,dc=example,dc=com
+
+# John Doe is also member of group1 through a second alias, in a sub-team of the group
+dn: ou=lead,ou=be,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: organizationalUnit
+ou: lead
+
+dn: cn=John Doe,ou=lead,ou=be,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com
+objectClass: alias
+objectClass: extensibleObject
+cn: John Doe
+aliasedObjectName: cn=John Doe,ou=people,dc=example,dc=com

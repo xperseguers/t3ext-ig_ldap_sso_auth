@@ -387,6 +387,13 @@ class Authentication
             // Get pid from group mapping
             $typo3GroupPid = Configuration::getPid($configuration['groups']['mapping']);
 
+            // Several LDAP entries (e.g., aliases) may stand for the very same group
+            $ldapGroups = static::removeDuplicateLdapGroups(
+                $ldapGroups,
+                $configuration['groups']['mapping'],
+                (int)$typo3GroupPid
+            );
+
             $typo3GroupsTemp = static::getTypo3Groups(
                 $ldapGroups,
                 $groupTable,
@@ -650,6 +657,36 @@ class Authentication
         }
 
         return $typo3Groups;
+    }
+
+    /**
+     * Removes the LDAP groups corresponding to a TYPO3 group which is already
+     * represented by a previous LDAP group.
+     *
+     * Different LDAP entries may identify the same group once mapped, e.g., when
+     * group membership is expressed with aliases (one per member, or several for
+     * a same member) and the DN of the actual group is extracted from their DN.
+     *
+     * @param array<array<string, mixed>> $ldapGroups
+     * @param array<string, mixed> $mapping Parsed mapping definition
+     * @param int $pid
+     * @return array<int, array<string, mixed>> Re-indexed list, in the same order
+     */
+    public static function removeDuplicateLdapGroups(array $ldapGroups, array $mapping, int $pid = 0): array
+    {
+        $uniqueGroups = [];
+        $knownDns = [];
+        foreach ($ldapGroups as $ldapGroup) {
+            // The comparison of DNs is case-insensitive
+            $dn = strtolower(static::getMappedGroupDn($ldapGroup, $mapping, $pid));
+            if (isset($knownDns[$dn])) {
+                continue;
+            }
+            $knownDns[$dn] = true;
+            $uniqueGroups[] = $ldapGroup;
+        }
+
+        return $uniqueGroups;
     }
 
     /**

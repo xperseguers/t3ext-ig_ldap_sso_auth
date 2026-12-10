@@ -75,21 +75,23 @@ class AliasesTest extends FunctionalTestCase
     {
         $entries = $this->search(self::WWW, '(objectClass=alias)', ['aliasedObjectName']);
 
-        self::assertCount(4, $entries);
+        self::assertCount(5, $entries);
         $byDn = array_column($entries, null, 'dn');
         $alias = $byDn['cn=John Doe,ou=be,ou=typo3,ou=group1,' . self::WWW];
         self::assertSame(self::JOHN, $alias['aliasedobjectname'][0]);
     }
 
     #[Test]
-    public function userIsFoundInOneAliasPerGroup(): void
+    public function userIsFoundOncePerAlias(): void
     {
-        // The result is one alias per group the user is member of, not one entry per user
+        // The result is one entry per alias, not one entry per user nor per group: John is member
+        // of "group1" through two aliases and of "group2" through one
         $entries = $this->search(self::WWW, str_replace('{USERDN}', self::JOHN, self::GROUPS_FILTER));
 
         self::assertEqualsCanonicalizing(
             [
                 'cn=John Doe,ou=be,ou=typo3,ou=group1,' . self::WWW,
+                'cn=John Doe,ou=lead,ou=be,ou=typo3,ou=group1,' . self::WWW,
                 'cn=John Doe,ou=be,ou=typo3,ou=group2,' . self::WWW,
             ],
             array_column($entries, 'dn')
@@ -123,7 +125,7 @@ class AliasesTest extends FunctionalTestCase
     {
         $entries = $this->search(self::WWW, '(uid=jdoe)', ['uid'], LDAP_DEREF_SEARCHING);
 
-        // The target is returned (once, although two aliases point to it) in place of the aliases,
+        // The target is returned (once, although several aliases point to it) in place of the aliases,
         // and thus the information about the groups is lost
         self::assertSame([self::JOHN], array_column($entries, 'dn'));
     }
@@ -133,7 +135,7 @@ class AliasesTest extends FunctionalTestCase
     {
         $entries = $this->search(self::WWW, '(cn=John Doe)', ['cn'], LDAP_DEREF_FINDING);
 
-        self::assertCount(2, $entries);
+        self::assertCount(3, $entries);
         self::assertNotContains(self::JOHN, array_column($entries, 'dn'));
     }
 

@@ -32,8 +32,18 @@ export DEBIAN_FRONTEND=noninteractive
     echo 'slapd slapd/no_configuration boolean false'
 } | $SUDO debconf-set-selections
 
-$SUDO apt-get update -qq
-$SUDO apt-get install -y -qq slapd ldap-utils
+# The package lists of the mirrors are sometimes unavailable for a short time on CI runners
+for attempt in 1 2 3 4; do
+    if $SUDO apt-get update -qq -o Acquire::Retries=5 && $SUDO apt-get install -y -qq slapd ldap-utils; then
+        break
+    fi
+    if [ "$attempt" -eq 4 ]; then
+        echo 'Could not install slapd' >&2
+        exit 1
+    fi
+    echo "Installation of slapd failed (attempt $attempt), retrying..." >&2
+    sleep $((attempt * 10))
+done
 
 $SUDO service slapd start || $SUDO service slapd restart
 

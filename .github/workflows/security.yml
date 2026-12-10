@@ -1,0 +1,45 @@
+name: Security
+
+on:
+  schedule:
+    # Every Monday
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/security.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit of the dependencies (TYPO3 ${{ matrix.typo3-versions }})
+    runs-on: ubuntu-latest
+    env:
+      # Let the audit report the security advisories instead of Composer refusing to resolve the dependencies
+      COMPOSER_NO_SECURITY_BLOCKING: 1
+    strategy:
+      fail-fast: false
+      matrix:
+        typo3-versions: ['^13', '^14']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Setup PHP version
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+      - name: Allow the Composer plugins of TYPO3
+        run: |
+          composer config --no-plugins allow-plugins.typo3/cms-composer-installers true
+          composer config --no-plugins allow-plugins.typo3/class-alias-loader true
+      - name: Install composer dependencies
+        run: |
+          composer require typo3/cms-core="${{ matrix.typo3-versions }}" --with-all-dependencies --no-progress --prefer-dist --ignore-platform-reqs
+      - name: Audit composer dependencies
+        run: composer audit --abandoned=report

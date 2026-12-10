@@ -36,8 +36,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  *     ├─ ou=group1/ou=typo3/ou=be/cn=John Doe (alias of cn=John Doe,ou=people,...)
  *     └─ ou=group2/ou=typo3/ou=be/cn=John Doe, cn=Jimmy Newtron (aliases)
  *
- * IMPORTANT: these tests document the CURRENT behavior, which is the problem reported in
- * that issue. They are expected to be adapted along with the fix of each problem.
+ * Some tests document the CURRENT behavior, which is a problem reported in that issue, and
+ * are expected to be adapted along with the fix of each problem.
  */
 #[Group('openldap')]
 class AliasGroupsTest extends AbstractLdapFunctionalTestCase
@@ -131,34 +131,57 @@ TYPOSCRIPT;
     }
 
     #[Test]
-    public function groupsNamedAfterTheGroupDnAreDuplicatedPerMember(): void
+    public function aGroupNamedAfterTheGroupDnIsCreatedOnceForAllItsMembers(): void
     {
         $this->insertAliasConfiguration(self::REPORTED_GROUPS_MAPPING);
 
         self::assertSame(Command::SUCCESS, $this->import());
 
-        // Two groups in LDAP but three groups in TYPO3: "group2" exists once per member
-        $titles = array_column($this->getGroupRecords(), 'title');
-        sort($titles);
-        self::assertSame(['group1', 'group2', 'group2'], $titles);
+        // Two groups in LDAP, two groups in TYPO3: the second member of "group2" re-uses the group
+        // created for the first one
+        $groups = array_column($this->getGroupRecords(), 'tx_igldapssoauth_dn', 'title');
         self::assertSame(
-            ['ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com', 'ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com'],
-            array_values(array_unique(array_column($this->getGroupRecords(), 'tx_igldapssoauth_dn')))
+            [
+                'group1' => 'ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com',
+                'group2' => 'ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com',
+            ],
+            $groups
         );
+        $uids = array_column($this->getGroupRecords(), 'uid', 'title');
+        self::assertEqualsCanonicalizing(
+            [(int)$uids['group1'], (int)$uids['group2']],
+            GeneralUtility::intExplode(',', $this->fetchRecord('be_users', 'jdoe')['usergroup'])
+        );
+        self::assertSame((string)$uids['group2'], $this->fetchRecord('be_users', 'jnewtron')['usergroup']);
     }
 
     #[Test]
-    public function existingGroupsAreNotRecognizedWhenRepeatingTheImportWithMappedGroupDn(): void
+    public function existingGroupsAreRecognizedWhenRepeatingTheImportWithMappedGroupDn(): void
     {
         $this->insertAliasConfiguration(self::REPORTED_GROUPS_MAPPING);
 
         $this->import();
-        self::assertCount(3, $this->getGroupRecords());
+        $groupsAfterFirstImport = $this->getGroupRecords();
+        $usergroupOfJohn = $this->fetchRecord('be_users', 'jdoe')['usergroup'];
         $this->import();
 
-        // The groups are looked up with the DN of the alias, before the mapping computes the DN of the group:
-        // new groups are created on each import and the users are assigned to them
-        self::assertCount(6, $this->getGroupRecords());
+        // The group is looked up with the DN computed by the mapping: nothing is created again
+        self::assertSame($groupsAfterFirstImport, $this->getGroupRecords());
+        self::assertSame($usergroupOfJohn, $this->fetchRecord('be_users', 'jdoe')['usergroup']);
+    }
+
+    #[Test]
+    public function localGroupWithTheMappedDnIsReused(): void
+    {
+        $connection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('be_groups');
+        $connection->insert('be_groups', ['pid' => 0, 'title' => 'Group 2 (local)', 'tx_igldapssoauth_dn' => 'ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com']);
+        $localUid = (int)$connection->lastInsertId();
+        $this->insertAliasConfiguration(self::REPORTED_GROUPS_MAPPING);
+
+        $this->import();
+
+        self::assertSame((string)$localUid, $this->fetchRecord('be_users', 'jnewtron')['usergroup']);
+        self::assertCount(2, $this->getGroupRecords());
     }
 
     private function insertAliasConfiguration(string $groupsMapping): void

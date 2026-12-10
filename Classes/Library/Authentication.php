@@ -635,7 +635,7 @@ class Authentication
             if (isset($mapping['title']) &&  preg_match('`<([^$]*)>`', $mapping['title'])) {
                 $groupName = static::replaceLdapMarkers($mapping['title'], $ldapGroup);
             }
-            $existingTypo3Groups = Typo3GroupRepository::fetch($table, 0, $pid, $ldapGroup['dn'], $groupName);
+            $existingTypo3Groups = Typo3GroupRepository::fetch($table, 0, $pid, static::getMappedGroupDn($ldapGroup, $mapping, (int)$pid), $groupName);
 
             if (!empty($existingTypo3Groups)) {
                 $typo3Group = $existingTypo3Groups[0];
@@ -650,6 +650,41 @@ class Authentication
         }
 
         return $typo3Groups;
+    }
+
+    /**
+     * Returns the DN used to identify the TYPO3 group corresponding to an LDAP group,
+     * as stored in field "tx_igldapssoauth_dn".
+     *
+     * It is the DN of the LDAP group unless the mapping alters it with TypoScript
+     * (e.g., when group membership is expressed with aliases and the DN of the
+     * actual group must be extracted from the DN of the alias). The mapping must be
+     * applied before looking for an existing group, otherwise it would not be found.
+     *
+     * @param array<string, mixed> $ldapGroup
+     * @param array<string, mixed> $mapping Parsed mapping definition
+     * @param int $pid
+     * @return string
+     */
+    protected static function getMappedGroupDn(array $ldapGroup, array $mapping, int $pid): string
+    {
+        $dn = (string)$ldapGroup['dn'];
+        if (!isset($mapping['tx_igldapssoauth_dn.'])) {
+            return $dn;
+        }
+
+        $mappedGroup = static::merge(
+            $ldapGroup,
+            ['pid' => $pid, 'tx_igldapssoauth_dn' => ''],
+            [
+                'tx_igldapssoauth_dn' => '<dn>',
+                'tx_igldapssoauth_dn.' => $mapping['tx_igldapssoauth_dn.'],
+            ]
+        );
+
+        return (string)($mappedGroup['tx_igldapssoauth_dn'] ?? '') !== ''
+            ? (string)$mappedGroup['tx_igldapssoauth_dn']
+            : $dn;
     }
 
     /**

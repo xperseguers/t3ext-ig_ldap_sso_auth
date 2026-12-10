@@ -12,6 +12,10 @@ updates:
       # The constraints on TYPO3 and PHP are compatibility ranges, tested by the CI matrix
       - dependency-name: "typo3/*"
       - dependency-name: "php"
+      # The range of supported versions of PHPUnit is tested by the CI matrix: do not narrow it
+      # to the latest major version (and thus drop the support of older versions of PHP and TYPO3)
+      - dependency-name: "phpunit/phpunit"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

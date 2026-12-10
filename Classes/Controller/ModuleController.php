@@ -823,6 +823,8 @@ class ModuleController extends ActionController
         // will be created so that $ldapGroups[i] <=> $typo3Groups[i]
         $typo3GroupPid = Configuration::getPid($config['groups']['mapping']);
         $table = ($mode === 'be') ? 'be_groups' : 'fe_groups';
+        // A group may be returned by LDAP once per member (e.g., when using aliases)
+        $ldapGroups = Authentication::removeDuplicateLdapGroups($ldapGroups, $config['groups']['mapping'], (int)$typo3GroupPid);
         $typo3Groups = Authentication::getTypo3Groups(
             $ldapGroups,
             $table,

@@ -85,6 +85,35 @@ TYPOSCRIPT;
     }
 
     #[Test]
+    public function ldapGroupsStandingForTheSameGroupAreReducedToOne(): void
+    {
+        $ldapGroups = [
+            ['dn' => self::ALIAS_DN],
+            ['dn' => 'cn=Jimmy Newtron,ou=be,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com'],
+            ['dn' => 'cn=Jimmy Newtron,ou=be,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com'],
+            ['dn' => 'cn=Jane Roe,ou=lead,ou=be,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com'],
+        ];
+
+        $groups = Authentication::removeDuplicateLdapGroups($ldapGroups, $this->getMapping(self::TYPOSCRIPT_MAPPING));
+
+        self::assertSame([$ldapGroups[0], $ldapGroups[2]], $groups);
+    }
+
+    #[Test]
+    public function ldapGroupsHavingTheSameDnAreReducedToOneWithoutTypoScript(): void
+    {
+        $ldapGroups = [
+            ['dn' => 'cn=staff,ou=groups,dc=example,dc=com'],
+            ['dn' => 'cn=scientists,ou=groups,dc=example,dc=com'],
+            ['dn' => 'CN=Staff,OU=groups,DC=example,DC=com'],
+        ];
+
+        $groups = Authentication::removeDuplicateLdapGroups($ldapGroups, $this->getMapping('title = <cn>'));
+
+        self::assertSame([$ldapGroups[0], $ldapGroups[1]], $groups);
+    }
+
+    #[Test]
     public function groupIsLookedUpWithTheDnOfTheLdapGroupWhenCalledWithoutMapping(): void
     {
         $uid = $this->insertGroup('Staff', 'cn=staff,ou=groups,dc=example,dc=com');

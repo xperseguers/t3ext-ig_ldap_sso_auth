@@ -113,10 +113,11 @@ TYPOSCRIPT;
                 'cn=Jimmy Newtron,ou=be,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com' => 'Jimmy Newtron',
                 'cn=John Doe,ou=be,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com' => 'John Doe',
                 'cn=John Doe,ou=be,ou=typo3,ou=group2,ou=WWW,ou=IT-Services,dc=example,dc=com' => 'John Doe',
+                'cn=John Doe,ou=lead,ou=be,ou=typo3,ou=group1,ou=WWW,ou=IT-Services,dc=example,dc=com' => 'John Doe',
             ],
             $this->getGroups()
         );
-        self::assertCount(2, GeneralUtility::intExplode(',', $this->fetchRecord('be_users', 'jdoe')['usergroup']));
+        self::assertCount(3, GeneralUtility::intExplode(',', $this->fetchRecord('be_users', 'jdoe')['usergroup']));
     }
 
     #[Test]
@@ -127,7 +128,7 @@ TYPOSCRIPT;
         $this->import();
         $this->import();
 
-        self::assertCount(3, $this->getGroupRecords());
+        self::assertCount(4, $this->getGroupRecords());
     }
 
     #[Test]
@@ -153,6 +154,20 @@ TYPOSCRIPT;
             GeneralUtility::intExplode(',', $this->fetchRecord('be_users', 'jdoe')['usergroup'])
         );
         self::assertSame((string)$uids['group2'], $this->fetchRecord('be_users', 'jnewtron')['usergroup']);
+    }
+
+    #[Test]
+    public function aGroupReachedThroughSeveralAliasesIsAssignedOnlyOnce(): void
+    {
+        $this->insertAliasConfiguration(self::REPORTED_GROUPS_MAPPING);
+
+        $this->import();
+
+        // John is member of "group1" through two aliases
+        $usergroup = GeneralUtility::intExplode(',', $this->fetchRecord('be_users', 'jdoe')['usergroup']);
+        self::assertCount(2, $usergroup);
+        self::assertSame($usergroup, array_values(array_unique($usergroup)));
+        self::assertCount(2, $this->getGroupRecords());
     }
 
     #[Test]

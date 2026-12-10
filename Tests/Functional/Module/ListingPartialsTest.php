@@ -16,6 +16,8 @@
 namespace Causal\IgLdapSsoAuth\Tests\Functional\Module;
 
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
@@ -153,10 +155,28 @@ class ListingPartialsTest extends FunctionalTestCase
      */
     private function render(string $partial, array $variables): string
     {
+        // As in the backend module (a frontend request would need a site to translate labels)
+        $request = (new ServerRequest('https://example.com/typo3/', 'GET'))
+            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE);
+        $originalRequest = $GLOBALS['TYPO3_REQUEST'] ?? null;
+        $GLOBALS['TYPO3_REQUEST'] = $request;
+
+        try {
+            return $this->renderPartial($partial, $variables, $request);
+        } finally {
+            $GLOBALS['TYPO3_REQUEST'] = $originalRequest;
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $variables
+     */
+    private function renderPartial(string $partial, array $variables, ServerRequest $request): string
+    {
         $file = ExtensionManagementUtility::extPath('ig_ldap_sso_auth') . 'Resources/Private/Partials/' . $partial . '.html';
 
         if (interface_exists(ViewFactoryInterface::class)) {
-            $view = $this->get(ViewFactoryInterface::class)->create(new ViewFactoryData(templatePathAndFilename: $file));
+            $view = $this->get(ViewFactoryInterface::class)->create(new ViewFactoryData(templatePathAndFilename: $file, request: $request));
             $view->assignMultiple($variables);
 
             return $view->render();

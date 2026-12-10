@@ -32,7 +32,7 @@
   "require-dev": {
     "friendsofphp/php-cs-fixer": "~3.95.10",
     "phpstan/phpstan": "2.1.51",
-    "phpunit/phpunit": "^10.5 || ^11.2.5 || ^12.5",
+    "phpunit/phpunit": "^13.5.1",
     "rector/rector": "2.4.2",
     "typo3/testing-framework": "^8.3 || ^9.2"
   },

@@ -42,6 +42,10 @@ The options are the following:
   If the import fails for a configuration, the other ones are still processed
   and the command returns an error at the end.
 
+- **Groups:** Groups are created and updated along with the users, unless you
+  disabled the synchronization of groups in the extension configuration, see
+  :ref:`admin-manual-groups-synchronization`.
+
 - **Handling of missing users:** What to do with users which are not found on
   the LDAP server anymore. They can be deleted, disabled or left as is.
 

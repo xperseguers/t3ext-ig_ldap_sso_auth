@@ -304,8 +304,52 @@
         <target state="needs-translation">The list is incomplete</target>
       </trans-unit>
       <trans-unit id="module_import.incomplete.message">
-        <source>Only %1$d entries are listed. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
-        <target state="needs-translation">Only %1$d entries are listed. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</target>
+        <source>Only %1$d entries are taken into account. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use the search or a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
+        <target state="needs-translation">Only %1$d entries are taken into account. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use the search or a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.label">
+        <source>Search</source>
+        <target state="needs-translation">Search</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.placeholder">
+        <source>Search by name, username, e-mail...</source>
+        <target state="needs-translation">Search by name, username, e-mail...</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.submit">
+        <source>Search</source>
+        <target state="needs-translation">Search</target>
+      </trans-unit>
+      <trans-unit id="module_import.search.reset">
+        <source>Clear search</source>
+        <target state="needs-translation">Clear search</target>
+      </trans-unit>
+      <trans-unit id="module_import.listing.noresult">
+        <source>No entry found for "%s".</source>
+        <target state="needs-translation">No entry found for "%s".</target>
+      </trans-unit>
+      <trans-unit id="module_import.listing.summary">
+        <source>%1$d to %2$d of %3$d</source>
+        <target state="needs-translation">%1$d to %2$d of %3$d</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.label">
+        <source>Pagination</source>
+        <target state="needs-translation">Pagination</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.first">
+        <source>First page</source>
+        <target state="needs-translation">First page</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.previous">
+        <source>Previous page</source>
+        <target state="needs-translation">Previous page</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.next">
+        <source>Next page</source>
+        <target state="needs-translation">Next page</target>
+      </trans-unit>
+      <trans-unit id="module_import.pagination.last">
+        <source>Last page</source>
+        <target state="needs-translation">Last page</target>
       </trans-unit>
       <trans-unit id="module_import_groups.empty" approved="yes">
         <source>No groups found.</source>

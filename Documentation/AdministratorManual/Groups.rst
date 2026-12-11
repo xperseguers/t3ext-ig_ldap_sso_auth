@@ -107,26 +107,42 @@ module.
 
 .. _admin-manual-primary-group:
 
-Primary group of the user (gidNumber)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Primary group of the user (gidNumber / primaryGroupID)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-With the POSIX schema (RFC 2307, typically OpenLDAP), the primary group of a
-user is only referenced by the attribute ``gidNumber`` of the user. The group is
-neither part of the user's ``memberOf`` nor does it list the user in its
-``memberUid``, thus it is not found by the filter above.
+The primary group of a user is not necessarily part of its group membership and
+is then not found by the filter above:
 
-Enable the option ``Include the primary group of the user (gidNumber)`` of the
-LDAP configuration to add this group to the groups of the user. The group is
-the entry of class ``posixGroup`` having the same ``gidNumber`` as the user,
-searched below the base DN of the groups (and not affected by the filter above).
-The option works with both values of ``Relation between groups and users`` and a
-group the user is already a member of is not added twice.
+- With the POSIX schema (RFC 2307, typically OpenLDAP), it is only referenced by
+  the attribute ``gidNumber`` of the user and the group does not list the user
+  in its ``memberUid``.
+- With ActiveDirectory, it is referenced by the attribute ``primaryGroupID`` of
+  the user (typically "Domain Users", 513) and is not part of ``memberOf``.
+
+Enable the option ``Include the primary group of the user (gidNumber /
+primaryGroupID)`` of the LDAP configuration to add this group to the groups of
+the user. The group is searched below the base DN of the groups (and is not
+affected by the filter above), as:
+
+- the entry whose ``objectSid`` is the one of the user with its last part
+  replaced by ``primaryGroupID``, if the user has both attributes
+  (ActiveDirectory), otherwise
+- the entry of class ``posixGroup`` having the same ``gidNumber`` as the user.
+
+The option works with both values of ``Relation between groups and users`` and
+a group the user is already a member of is not added twice.
 
 .. note::
 
-	The option is disabled by default because the attribute ``gidNumber`` is
-	optional: it is not available in a native ActiveDirectory and some users of
-	a directory may not have it. Users without ``gidNumber`` are not affected.
+	The option is disabled by default because these attributes are optional.
+	Users without any of them are not affected.
+
+.. warning::
+
+	Make sure that the base DN of the groups includes the primary group (e.g.,
+	``CN=Users`` for "Domain Users"). For ActiveDirectory, the character set
+	of the LDAP server must be the one of TYPO3 (``utf-8``, the default), as the
+	binary ``objectSid`` must not be converted.
 
 .. _admin-manual-fegroups-mapping:
 .. _admin-manual-begroups-mapping:

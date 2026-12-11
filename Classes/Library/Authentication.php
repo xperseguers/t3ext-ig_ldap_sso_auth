@@ -316,7 +316,8 @@ class Authentication
                 $attributes[] = 'uid';
             }
             if (!empty(static::$config['includePrimaryGroup'])) {
-                $attributes[] = 'gidnumber';
+                // RFC 2307 and Active Directory
+                array_push($attributes, 'gidnumber', 'primarygroupid', 'objectsid');
             }
             $attributes = array_values(array_unique($attributes));
         }

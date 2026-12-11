@@ -117,8 +117,11 @@ class LdapGroup
     }
 
     /**
-     * Returns the group(s) having the given gidNumber (RFC 2307 "posixGroup"), that is
-     * the primary group of a user, which is not necessarily listed in the group membership.
+     * Returns the primary group of a user, which is not necessarily listed in the group membership:
+     *
+     * - Active Directory: the group whose objectSid is the one of the domain of the user followed
+     *   by the "primaryGroupID" (the RID) of the user
+     * - RFC 2307 (POSIX): the "posixGroup" having the "gidNumber" of the user
      *
      * @param string $baseDn
      * @param array<int|string, mixed> $ldapUser
@@ -134,13 +137,23 @@ class LdapGroup
     ): array {
         $ldapGroups = ['count' => 0];
 
-        $gidNumber = $ldapUser['gidnumber'][0] ?? '';
-        // The attribute is optional (e.g., not part of Active Directory, or only set for some users)
-        if ($ldapInstance === null || !is_scalar($gidNumber) || !ctype_digit((string)$gidNumber)) {
+        if ($ldapInstance === null) {
             return $ldapGroups;
         }
 
-        $groups = $ldapInstance->search($baseDn, '(&(objectClass=posixGroup)(gidNumber=' . $gidNumber . '))', $attributes);
+        $sid = static::getPrimaryGroupSid($ldapUser);
+        if ($sid !== null) {
+            $filter = '(&(objectClass=group)(objectSid=' . static::escapeBinaryForFilter($sid) . '))';
+        } else {
+            $gidNumber = $ldapUser['gidnumber'][0] ?? '';
+            // The attribute is optional (e.g., only set for some users)
+            if (!is_scalar($gidNumber) || !ctype_digit((string)$gidNumber)) {
+                return $ldapGroups;
+            }
+            $filter = '(&(objectClass=posixGroup)(gidNumber=' . $gidNumber . '))';
+        }
+
+        $groups = $ldapInstance->search($baseDn, $filter, $attributes);
         foreach ($groups as $key => $group) {
             if (is_int($key) && is_array($group)) {
                 $ldapGroups[] = $group;
@@ -149,6 +162,42 @@ class LdapGroup
         }
 
         return $ldapGroups;
+    }
+
+    /**
+     * Returns the (binary) SID of the primary group of an Active Directory user, that is the SID
+     * of the user where the last sub-authority (the RID of the user) is replaced by the
+     * "primaryGroupID" of the user.
+     *
+     * Note: the binary value is only reliable when the character set of the LDAP server is
+     * the one of TYPO3 (utf-8 for Active Directory), as no conversion should take place.
+     *
+     * @param array<int|string, mixed> $ldapUser
+     * @return string|null null if the user has no (valid) "objectSid" and "primaryGroupID"
+     */
+    public static function getPrimaryGroupSid(array $ldapUser): ?string
+    {
+        $userSid = $ldapUser['objectsid'][0] ?? null;
+        $rid = $ldapUser['primarygroupid'][0] ?? null;
+        if (!is_string($userSid) || !is_scalar($rid) || !ctype_digit((string)$rid) || (int)$rid > 0xFFFFFFFF) {
+            return null;
+        }
+
+        // Revision (1 byte), number of sub-authorities (1 byte), authority (6 bytes), sub-authorities (4 bytes each)
+        $subAuthorities = ord($userSid[0] ?? "\0") === 1 ? ord($userSid[1] ?? "\0") : 0;
+        if ($subAuthorities < 1 || strlen($userSid) !== 8 + 4 * $subAuthorities) {
+            return null;
+        }
+
+        return substr($userSid, 0, -4) . pack('V', (int)$rid);
+    }
+
+    /**
+     * Escapes every byte of a binary value for a search filter, as "\hh".
+     */
+    protected static function escapeBinaryForFilter(string $value): string
+    {
+        return '\\' . implode('\\', str_split(bin2hex($value), 2));
     }
 
     /**

@@ -314,8 +314,11 @@ class Authentication
             $attributes = Configuration::getLdapAttributes(static::$config['users']['mapping']);
             if (str_contains(static::$config['groups']['filter'], '{USERUID}')) {
                 $attributes[] = 'uid';
-                $attributes = array_unique($attributes);
             }
+            if (!empty(static::$config['includePrimaryGroup'])) {
+                $attributes[] = 'gidnumber';
+            }
+            $attributes = array_values(array_unique($attributes));
         }
 
         $ldapInstance = Ldap::getInstance();
@@ -559,9 +562,38 @@ class Authentication
             );
         }
 
+        if (!empty(static::$config['includePrimaryGroup'])) {
+            $primaryGroups = LdapGroup::selectPrimaryGroup(
+                static::$config['groups']['basedn'],
+                $ldapUser,
+                $ldapGroupAttributes,
+                $ldapInstance
+            );
+            foreach ($primaryGroups as $key => $primaryGroup) {
+                if (!is_int($key) || static::isLdapGroupListed($ldapGroups, $primaryGroup['dn'] ?? '')) {
+                    continue;
+                }
+                $ldapGroups[] = $primaryGroup;
+                $ldapGroups['count'] = ($ldapGroups['count'] ?? 0) + 1;
+            }
+        }
+
         static::getLogger()->debug(sprintf('Retrieving LDAP groups for user "%s"', $ldapUser['dn']), $ldapGroups);
 
         return $ldapGroups;
+    }
+
+    /**
+     * @param array<int|string, mixed> $ldapGroups
+     */
+    protected static function isLdapGroupListed(array $ldapGroups, string $dn): bool
+    {
+        foreach ($ldapGroups as $key => $ldapGroup) {
+            if (is_int($key) && strcasecmp((string)($ldapGroup['dn'] ?? ''), $dn) === 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

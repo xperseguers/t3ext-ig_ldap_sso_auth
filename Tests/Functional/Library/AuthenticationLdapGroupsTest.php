@@ -190,6 +190,93 @@ class AuthenticationLdapGroupsTest extends AbstractLdapFunctionalTestCase
         self::assertSame(0, (int)$this->fetchRecord('fe_users', 'newton')['deleted']);
     }
 
+    #[Test]
+    public function primaryGroupIsAssignedWhenRequested(): void
+    {
+        $this->addPosixUsers();
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION + ['include_primary_group' => 1]));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'), Authentication::getLastAuthenticationDiagnostic());
+
+        $users = $this->fetchRecord('fe_groups', 'users');
+        $scientists = $this->fetchRecord('fe_groups', 'scientists');
+        $staff = $this->fetchRecord('fe_groups', 'staff');
+        self::assertIsArray($users, 'The primary group (gidNumber 100) is imported');
+        self::assertEqualsCanonicalizing(
+            [(int)$users['uid'], (int)$scientists['uid'], (int)$staff['uid']],
+            GeneralUtility::intExplode(',', $this->fetchRecord('fe_users', 'einstein')['usergroup'])
+        );
+    }
+
+    #[Test]
+    public function primaryGroupIsIgnoredByDefault(): void
+    {
+        $this->addPosixUsers();
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'));
+
+        self::assertFalse($this->fetchRecord('fe_groups', 'users'));
+    }
+
+    #[Test]
+    public function primaryGroupIsNotDuplicatedWhenAlsoAMember(): void
+    {
+        $this->addPosixUsers();
+        $this->directory->addEntry([
+            'dn' => 'cn=users,ou=groups,dc=example,dc=com',
+            'objectClass' => ['posixGroup', 'groupOfNames'],
+            'gidNumber' => '100',
+            'member' => ['uid=einstein,ou=people,dc=example,dc=com'],
+        ]);
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION + ['include_primary_group' => 1]));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'));
+
+        self::assertCount(3, GeneralUtility::intExplode(',', $this->fetchRecord('fe_users', 'einstein')['usergroup']), 'scientists, staff and users (once)');
+    }
+
+    #[Test]
+    public function userWithoutGidNumberStillGetsHisOtherGroups(): void
+    {
+        $this->addPosixUsers();
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION + ['include_primary_group' => 1]));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('newton', 'gravity'));
+
+        self::assertFalse($this->fetchRecord('fe_groups', 'users'));
+        self::assertSame((string)$this->fetchRecord('fe_groups', 'scientists')['uid'], $this->fetchRecord('fe_users', 'newton')['usergroup']);
+    }
+
+    #[Test]
+    public function primaryGroupIsAssignedWhenGroupsAreEvaluatedFromTheUser(): void
+    {
+        $this->addPosixUsers();
+        $this->directory->addEntry([
+            'dn' => 'uid=einstein,ou=people,dc=example,dc=com', 'cn' => 'Albert Einstein', 'sn' => 'Einstein', 'mail' => 'einstein@example.com',
+            'userPassword' => 'relativity', 'gidNumber' => '100',
+            'memberOf' => ['cn=staff,ou=groups,dc=example,dc=com'],
+        ]);
+        $this->initializeConfiguration($this->insertConfiguration([
+            'group_membership' => 2,
+            'include_primary_group' => 1,
+            'fe_users_mapping' => "pid = 0\nusername = <uid>\nusergroup = <memberOf>",
+            'fe_groups_filter' => '(objectClass=groupOfNames)',
+        ] + self::GROUP_CONFIGURATION));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'), Authentication::getLastAuthenticationDiagnostic());
+
+        self::assertIsArray($this->fetchRecord('fe_groups', 'users'));
+        self::assertIsArray($this->fetchRecord('fe_groups', 'staff'));
+    }
+
+    private function addPosixUsers(): void
+    {
+        $this->directory
+            ->addEntry(['dn' => 'uid=einstein,ou=people,dc=example,dc=com', 'cn' => 'Albert Einstein', 'sn' => 'Einstein', 'mail' => 'einstein@example.com', 'userPassword' => 'relativity', 'gidNumber' => '100'])
+            ->addEntry(['dn' => 'cn=users,ou=groups,dc=example,dc=com', 'objectClass' => 'posixGroup', 'gidNumber' => '100']);
+    }
+
     private function insertLocalGroup(string $title, string $dn): int
     {
         $connection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable('fe_groups');

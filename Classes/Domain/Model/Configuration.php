@@ -60,6 +60,8 @@ class Configuration
 
     protected int $groupMembership = \Causal\IgLdapSsoAuth\Library\Configuration::GROUP_MEMBERSHIP_FROM_GROUP;
 
+    protected bool $includePrimaryGroup = false;
+
     protected string $backendUsersBaseDn = '';
 
     protected ?string $backendUsersFilter = null;
@@ -367,6 +369,17 @@ class Configuration
     public function setGroupMembership(int $groupMembership): self
     {
         $this->groupMembership = $groupMembership;
+        return $this;
+    }
+
+    public function isIncludePrimaryGroup(): bool
+    {
+        return $this->includePrimaryGroup;
+    }
+
+    public function setIncludePrimaryGroup(bool $includePrimaryGroup): self
+    {
+        $this->includePrimaryGroup = $includePrimaryGroup;
         return $this;
     }
 

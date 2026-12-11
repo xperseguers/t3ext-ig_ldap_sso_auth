@@ -208,4 +208,51 @@ class LdapGroupTest extends UnitTestCase
             'mapping is not an attribute reference' => [['memberof' => $memberOf], ['usergroup' => 'static'], false],
         ];
     }
+
+    #[Test]
+    public function primaryGroupIsSearchedByGidNumber(): void
+    {
+        $ldap = $this->createLdap([$this->found('cn=users,ou=groups,dc=x')]);
+
+        $groups = LdapGroup::selectPrimaryGroup('ou=groups,dc=x', ['gidnumber' => ['count' => 1, 0 => '100']], ['cn'], $ldap);
+
+        self::assertSame(1, $groups['count']);
+        self::assertSame('cn=users,ou=groups,dc=x', $groups[0]['dn']);
+        self::assertSame([['ou=groups,dc=x', '(&(objectClass=posixGroup)(gidNumber=100))', ['cn']]], $this->searches);
+    }
+
+    /**
+     * @param array<string, mixed> $ldapUser
+     */
+    #[Test]
+    #[DataProvider('usersWithoutUsablePrimaryGroupProvider')]
+    public function noPrimaryGroupIsSearchedWithoutValidGidNumber(array $ldapUser): void
+    {
+        $ldap = $this->createLdap([$this->found('cn=users,ou=groups,dc=x')]);
+
+        $groups = LdapGroup::selectPrimaryGroup('ou=groups,dc=x', $ldapUser, [], $ldap);
+
+        self::assertSame(['count' => 0], $groups);
+        self::assertSame([], $this->searches);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function usersWithoutUsablePrimaryGroupProvider(): array
+    {
+        return [
+            'attribute missing' => [['mail' => ['a@b.c']]],
+            'empty value' => [['gidnumber' => ['count' => 1, 0 => '']]],
+            'filter injection' => [['gidnumber' => ['count' => 1, 0 => '100)(objectClass=*']]],
+        ];
+    }
+
+    #[Test]
+    public function missingPrimaryGroupYieldsNoGroup(): void
+    {
+        $ldap = $this->createLdap([false]);
+
+        self::assertSame(['count' => 0], LdapGroup::selectPrimaryGroup('ou=groups,dc=x', ['gidnumber' => [0 => '100']], [], $ldap));
+    }
 }

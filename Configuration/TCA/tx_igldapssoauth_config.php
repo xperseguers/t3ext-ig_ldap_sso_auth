@@ -26,7 +26,7 @@ return [
                     --div--;LDAP,
                         ldap_server, ldap_charset,
                     --palette--;LLL:EXT:ig_ldap_sso_auth/Resources/Private/Language/locallang_db.xlf:palette.connection;connection,
-                        ldap_binddn, ldap_password, group_membership,
+                        ldap_binddn, ldap_password, group_membership, include_primary_group,
                     --div--;FE_USERS,
                         fe_users_basedn, fe_users_filter, fe_users_mapping, fe_groups_required, fe_groups_assigned,
                     --div--;FE_GROUPS,
@@ -173,6 +173,15 @@ return [
             'config' => [
                 'type' => 'password',
                 'hashed' => false,
+            ],
+        ],
+        'include_primary_group' => [
+            'exclude' => true,
+            'label' => 'LLL:EXT:ig_ldap_sso_auth/Resources/Private/Language/locallang_db.xlf:tx_igldapssoauth_config.include_primary_group',
+            'description' => 'LLL:EXT:ig_ldap_sso_auth/Resources/Private/Language/locallang_db.xlf:tx_igldapssoauth_config.include_primary_group.description',
+            'config' => [
+                'type' => 'check',
+                'renderType' => 'checkboxToggle',
             ],
         ],
         'group_membership' => [

@@ -67,6 +67,7 @@ $SUDO ldapmodify -Y EXTERNAL -H ldapi:/// -f limits.ldif
 ldapadd "${ADMIN_ARGS[@]}" -f structure.ldif
 ldapadd "${ADMIN_ARGS[@]}" -f people.ldif
 ldapadd "${ADMIN_ARGS[@]}" -f aliases.ldif
+ldapadd "${ADMIN_ARGS[@]}" -f posix.ldif
 
 # Lots of entries, to exercise the size limit of the server and paged results
 {

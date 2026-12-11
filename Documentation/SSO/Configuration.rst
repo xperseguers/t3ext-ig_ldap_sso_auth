@@ -255,35 +255,35 @@ virtual host configuration:
 
 .. code-block:: apache
 
-	<Location />
-	    AuthType Kerberos
-	    AuthName "Intranet of example.com"
-	    KrbMethodNegotiate on
-	    KrbMethodK5Passwd off
-	    # Allow shorter username (without realm):
-	    KrbAuthRealms EXAMPLE.COM
-	    KrbServiceName HTTP
-	    Krb5Keytab /etc/apache2/http_intranet.keytab
+   <Location>
+       AuthType Kerberos
+       AuthName "Intranet of example.com"
+       KrbMethodNegotiate on
+       KrbMethodK5Passwd off
+       # Allow shorter username (without realm):
+       KrbAuthRealms EXAMPLE.COM
+       KrbServiceName HTTP
+       Krb5Keytab /etc/apache2/http_intranet.keytab
 
-	    # Disable the verification tickets against local keytab to
-	    # prevent KDC spoofing attacks
-	    # It should be used only for testing purposes
-	    KrbVerifyKDC off
-	</Location>
+       # Disable the verification tickets against local keytab to
+       # prevent KDC spoofing attacks
+       # It should be used only for testing purposes
+       KrbVerifyKDC off
+   </Location>
 
 **If you are using ``libapache2-mod-auth-gssapi``, add the following snippet instead:**
 
 .. code-block:: apache
 
-	<Location />
-			SSLRequireSSL
-			AuthType GSSAPI
-			AuthName "Intranet of example.com"
-			GssapiBasicAuth On
-			GssapiCredStore keytab:/etc/apache2/http_intranet.keytab
-			GssapiLocalName On
-			require valid-user
-	</Location>
+   <Location>
+       SSLRequireSSL
+       AuthType GSSAPI
+       AuthName "Intranet of example.com"
+       GssapiBasicAuth On
+       GssapiCredStore keytab:/etc/apache2/http_intranet.keytab
+       GssapiLocalName On
+       require valid-user
+   </Location>
 
 .. note::
 	Other configuration options are available on http://modauthkerb.sourceforge.net/configure.html.
@@ -325,10 +325,10 @@ site until you disallow access by anonymous users using ``Require`` directive:
 
 .. code-block:: apache
 
-	<Location />
-	    # ...
-	    Require valid-user
-	</Location>
+   <Location>
+       # ...
+       Require valid-user
+   </Location>
 
 Please refer to the `Apache documentation`_ if you want to restrict access to
 certain users or groups (if so, you will certainly need to use another

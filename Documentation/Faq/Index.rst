@@ -170,14 +170,15 @@ the LDAP attribute holding the reference to the parent group. E.g.,* ::
 
 .. question
 
-**With OpenLDAP, the primary group of my users is not assigned. Why?**
+**With OpenLDAP or Active Directory, the primary group of my users is not
+assigned. Why?**
 
 .. answer
 
-*With the POSIX schema, the primary group of a user is only referenced by the
-attribute "gidNumber" of the user and is not listed by the group itself. Enable
-the option "Include the primary group of the user (gidNumber)" of your LDAP
-configuration, see* :ref:`admin-manual-primary-group`.
+*The primary group of a user is only referenced by the attribute "gidNumber"
+(POSIX schema) or "primaryGroupID" (Active Directory) of the user and is not
+listed in the group membership. Enable the option "Include the primary group
+of the user (gidNumber / primaryGroupID)" of your LDAP configuration, see* :ref:`admin-manual-primary-group`.
 
 -------
 

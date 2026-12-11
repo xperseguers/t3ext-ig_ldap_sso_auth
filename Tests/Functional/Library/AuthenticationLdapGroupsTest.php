@@ -270,6 +270,22 @@ class AuthenticationLdapGroupsTest extends AbstractLdapFunctionalTestCase
         self::assertIsArray($this->fetchRecord('fe_groups', 'staff'));
     }
 
+    #[Test]
+    public function activeDirectoryPrimaryGroupIsAssignedWhenRequested(): void
+    {
+        $sid = static fn(int $rid): string => "\x01\x05\x00\x00\x00\x00\x00\x05" . pack('V*', 21, 1, 2, 3, $rid);
+        $this->directory
+            ->addEntry(['dn' => 'uid=einstein,ou=people,dc=example,dc=com', 'cn' => 'Albert Einstein', 'sn' => 'Einstein', 'mail' => 'einstein@example.com', 'userPassword' => 'relativity', 'objectSid' => $sid(1105), 'primaryGroupID' => '513'])
+            ->addEntry(['dn' => 'cn=Domain Users,ou=groups,dc=example,dc=com', 'objectClass' => 'group', 'objectSid' => $sid(513)])
+            ->addEntry(['dn' => 'cn=Domain Admins,ou=groups,dc=example,dc=com', 'objectClass' => 'group', 'objectSid' => $sid(512)]);
+        $this->initializeConfiguration($this->insertConfiguration(self::GROUP_CONFIGURATION + ['include_primary_group' => 1]));
+
+        self::assertIsArray(Authentication::ldapAuthenticate('einstein', 'relativity'), Authentication::getLastAuthenticationDiagnostic());
+
+        self::assertIsArray($this->fetchRecord('fe_groups', 'Domain Users'));
+        self::assertFalse($this->fetchRecord('fe_groups', 'Domain Admins'), 'Only the group matching the primaryGroupID');
+    }
+
     private function addPosixUsers(): void
     {
         $this->directory

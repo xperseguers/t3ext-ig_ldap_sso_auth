@@ -255,4 +255,64 @@ class LdapGroupTest extends UnitTestCase
 
         self::assertSame(['count' => 0], LdapGroup::selectPrimaryGroup('ou=groups,dc=x', ['gidnumber' => [0 => '100']], [], $ldap));
     }
+
+    /**
+     * Binary SID S-1-5-21-1-2-3-<rid>
+     */
+    private static function sid(int $rid): string
+    {
+        return "\x01\x05\x00\x00\x00\x00\x00\x05" . pack('V*', 21, 1, 2, 3, $rid);
+    }
+
+    #[Test]
+    public function activeDirectoryPrimaryGroupIsSearchedBySid(): void
+    {
+        $ldap = $this->createLdap([$this->found('cn=Domain Users,cn=Users,dc=x')]);
+        $user = ['objectsid' => [0 => self::sid(1105)], 'primarygroupid' => [0 => '513']];
+
+        $groups = LdapGroup::selectPrimaryGroup('dc=x', $user, ['cn'], $ldap);
+
+        self::assertSame(1, $groups['count']);
+        self::assertSame('cn=Domain Users,cn=Users,dc=x', $groups[0]['dn']);
+        // S-1-5-21-1-2-3-513, every byte escaped
+        self::assertSame(
+            [['dc=x', '(&(objectClass=group)(objectSid=\\01\\05\\00\\00\\00\\00\\00\\05\\15\\00\\00\\00\\01\\00\\00\\00\\02\\00\\00\\00\\03\\00\\00\\00\\01\\02\\00\\00))', ['cn']]],
+            $this->searches
+        );
+    }
+
+    #[Test]
+    public function activeDirectorySidTakesPrecedenceOverGidNumber(): void
+    {
+        $user = ['objectsid' => [0 => self::sid(1105)], 'primarygroupid' => [0 => '513'], 'gidnumber' => [0 => '100']];
+
+        self::assertSame(self::sid(513), LdapGroup::getPrimaryGroupSid($user));
+        LdapGroup::selectPrimaryGroup('dc=x', $user, [], $this->createLdap());
+        self::assertStringContainsString('objectClass=group', $this->searches[0][1]);
+    }
+
+    /**
+     * @param array<string, mixed> $ldapUser
+     */
+    #[Test]
+    #[DataProvider('invalidActiveDirectoryUsersProvider')]
+    public function invalidSidOrPrimaryGroupIdIsIgnored(array $ldapUser): void
+    {
+        self::assertNull(LdapGroup::getPrimaryGroupSid($ldapUser));
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function invalidActiveDirectoryUsersProvider(): array
+    {
+        return [
+            'no objectSid' => [['primarygroupid' => [0 => '513']]],
+            'no primaryGroupID' => [['objectsid' => [0 => self::sid(1105)]]],
+            'primaryGroupID not a number' => [['objectsid' => [0 => self::sid(1105)], 'primarygroupid' => [0 => '5)(x']]],
+            'primaryGroupID too large' => [['objectsid' => [0 => self::sid(1105)], 'primarygroupid' => [0 => '4294967296']]],
+            'truncated SID' => [['objectsid' => [0 => substr(self::sid(1105), 0, -1)], 'primarygroupid' => [0 => '513']]],
+            'not a SID' => [['objectsid' => [0 => 'S-1-5-21'], 'primarygroupid' => [0 => '513']]],
+        ];
+    }
 }

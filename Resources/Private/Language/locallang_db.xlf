@@ -120,10 +120,10 @@
 				<source>User contains the list of its associated groups</source>
 			</trans-unit>
 			<trans-unit id="tx_igldapssoauth_config.include_primary_group">
-				<source>Include the primary group of the user (gidNumber)</source>
+				<source>Include the primary group of the user (gidNumber / primaryGroupID)</source>
 			</trans-unit>
 			<trans-unit id="tx_igldapssoauth_config.include_primary_group.description">
-				<source>For servers using the RFC 2307 (POSIX) schema where the primary group of a user is only referenced by the "gidNumber" attribute of the user and is not listed in the group membership. The group is looked up among the groups (objectClass posixGroup) found below the base DN of the groups.</source>
+				<source>The primary group of a user is not necessarily part of its group membership: with the RFC 2307 (POSIX) schema it is only referenced by the "gidNumber" attribute of the user (group of class posixGroup), with Active Directory by its "primaryGroupID" (typically "Domain Users"). The group is looked up below the base DN of the groups.</source>
 			</trans-unit>
 			<trans-unit id="tx_igldapssoauth_config.group_membership.fe.missingUsergroupMapping">
 				<source><![CDATA[Mapping for field "usergroup" is missing in the configuration of frontend users. You may end up importing ALL groups in LDAP into TYPO3 and get users associated to wrong groups. Suggestion: usergroup = <memberOf>]]></source>

@@ -117,6 +117,41 @@ class LdapGroup
     }
 
     /**
+     * Returns the group(s) having the given gidNumber (RFC 2307 "posixGroup"), that is
+     * the primary group of a user, which is not necessarily listed in the group membership.
+     *
+     * @param string $baseDn
+     * @param array<int|string, mixed> $ldapUser
+     * @param array<int, string> $attributes
+     * @param Ldap|null $ldapInstance
+     * @return array<int|string, mixed>
+     */
+    public static function selectPrimaryGroup(
+        string $baseDn,
+        array $ldapUser = [],
+        array $attributes = [],
+        ?Ldap $ldapInstance = null
+    ): array {
+        $ldapGroups = ['count' => 0];
+
+        $gidNumber = $ldapUser['gidnumber'][0] ?? '';
+        // The attribute is optional (e.g., not part of Active Directory, or only set for some users)
+        if ($ldapInstance === null || !is_scalar($gidNumber) || !ctype_digit((string)$gidNumber)) {
+            return $ldapGroups;
+        }
+
+        $groups = $ldapInstance->search($baseDn, '(&(objectClass=posixGroup)(gidNumber=' . $gidNumber . '))', $attributes);
+        foreach ($groups as $key => $group) {
+            if (is_int($key) && is_array($group)) {
+                $ldapGroups[] = $group;
+                $ldapGroups['count']++;
+            }
+        }
+
+        return $ldapGroups;
+    }
+
+    /**
      * Returns the membership information for a given user.
      *
      * @param array<string, mixed> $ldapUser

@@ -170,6 +170,19 @@ the LDAP attribute holding the reference to the parent group. E.g.,* ::
 
 .. question
 
+**With OpenLDAP, the primary group of my users is not assigned. Why?**
+
+.. answer
+
+*With the POSIX schema, the primary group of a user is only referenced by the
+attribute "gidNumber" of the user and is not listed by the group itself. Enable
+the option "Include the primary group of the user (gidNumber)" of your LDAP
+configuration, see* :ref:`admin-manual-primary-group`.
+
+-------
+
+.. question
+
 **My infrastructure provides 2 LDAP servers, one containing group records, the
 second containing only users but with "memberOf" attributes corresponding to
 groups found on the other server. Is it possible to map those groups to the

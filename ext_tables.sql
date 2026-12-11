@@ -23,6 +23,7 @@ CREATE TABLE tx_igldapssoauth_config (
 	ldap_binddn tinytext NOT NULL,
 	ldap_password varchar(255) DEFAULT '' NOT NULL,
 	group_membership tinyint(4) DEFAULT '0' NOT NULL,
+	include_primary_group tinyint(4) DEFAULT '0' NOT NULL,
 	be_users_basedn varchar(255) DEFAULT '' NOT NULL,
 	be_users_filter text,
 	be_users_mapping text,

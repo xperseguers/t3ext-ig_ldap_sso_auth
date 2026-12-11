@@ -105,6 +105,29 @@ module.
 	your user will be a member of each and every one.
 
 
+.. _admin-manual-primary-group:
+
+Primary group of the user (gidNumber)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With the POSIX schema (RFC 2307, typically OpenLDAP), the primary group of a
+user is only referenced by the attribute ``gidNumber`` of the user. The group is
+neither part of the user's ``memberOf`` nor does it list the user in its
+``memberUid``, thus it is not found by the filter above.
+
+Enable the option ``Include the primary group of the user (gidNumber)`` of the
+LDAP configuration to add this group to the groups of the user. The group is
+the entry of class ``posixGroup`` having the same ``gidNumber`` as the user,
+searched below the base DN of the groups (and not affected by the filter above).
+The option works with both values of ``Relation between groups and users`` and a
+group the user is already a member of is not added twice.
+
+.. note::
+
+	The option is disabled by default because the attribute ``gidNumber`` is
+	optional: it is not available in a native ActiveDirectory and some users of
+	a directory may not have it. Users without ``gidNumber`` are not affected.
+
 .. _admin-manual-fegroups-mapping:
 .. _admin-manual-begroups-mapping:
 

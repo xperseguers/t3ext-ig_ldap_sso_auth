@@ -285,6 +285,7 @@ class ConfigurationRepository
         $object->_setProperty('ldapTlsReqcert', (bool)$row['ldap_tls_reqcert']);
         $object->_setProperty('ldapSsl', (bool)$row['ldap_ssl']);
         $object->_setProperty('groupMembership', (int)$row['group_membership']);
+        $object->_setProperty('includePrimaryGroup', (bool)($row['include_primary_group'] ?? false));
 
         return $this;
     }

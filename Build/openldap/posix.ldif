@@ -1,0 +1,28 @@
+dn: ou=posix,dc=example,dc=com
+objectClass: organizationalUnit
+ou: posix
+
+# RFC 2307: the primary group of a user is only referenced by its gidNumber, the group
+# does not list the user (no memberUid, no member)
+dn: uid=curie,ou=posix,dc=example,dc=com
+objectClass: inetOrgPerson
+objectClass: posixAccount
+uid: curie
+cn: Marie Curie
+sn: Curie
+mail: curie@example.com
+uidNumber: 2000
+gidNumber: 1000
+homeDirectory: /home/curie
+userPassword: radium
+
+dn: cn=physicists,ou=posix,dc=example,dc=com
+objectClass: posixGroup
+cn: physicists
+gidNumber: 1000
+
+dn: cn=chemists,ou=posix,dc=example,dc=com
+objectClass: posixGroup
+cn: chemists
+gidNumber: 1001
+memberUid: curie

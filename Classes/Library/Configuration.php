@@ -114,6 +114,7 @@ class Configuration
         static::$be['SSOKeepDomainName'] = (bool)($globalConfiguration['keepBESSODomainName'] ?? false);
         static::$be['forceLowerCaseUsername'] = (bool)($globalConfiguration['forceLowerCaseUsername'] ?? false);
         static::$be['evaluateGroupsFromMembership'] = $configuration->getGroupMembership() === static::GROUP_MEMBERSHIP_FROM_MEMBER;
+        static::$be['includePrimaryGroup'] = $configuration->isIncludePrimaryGroup();
         static::$be['IfUserExist'] = (bool)($globalConfiguration['TYPO3BEUserExist'] ?? false);
         static::$be['IfGroupExist'] = (bool)($globalConfiguration['TYPO3BEGroupExist'] ?? false);
         static::$be['BEfailsafe'] = (bool)($globalConfiguration['BEfailsafe'] ?? false);
@@ -139,6 +140,7 @@ class Configuration
         static::$fe['SSOKeepDomainName'] = (bool)($globalConfiguration['keepFESSODomainName'] ?? false);
         static::$fe['forceLowerCaseUsername'] = (bool)($globalConfiguration['forceLowerCaseUsername'] ?? false);
         static::$fe['evaluateGroupsFromMembership'] = $configuration->getGroupMembership() === static::GROUP_MEMBERSHIP_FROM_MEMBER;
+        static::$fe['includePrimaryGroup'] = $configuration->isIncludePrimaryGroup();
         static::$fe['IfUserExist'] = (bool)($globalConfiguration['TYPO3FEUserExist'] ?? false);
         static::$fe['IfGroupExist'] = (bool)($globalConfiguration['TYPO3FEGroupExist'] ?? false);
         static::$fe['BEfailsafe'] = true;

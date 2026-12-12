@@ -131,9 +131,9 @@
         <source>Use SSL</source>
         <target state="final">Utiliser SSL</target>
       </trans-unit>
-      <trans-unit id="tx_igldapssoauth_config.ldap_timeout">
+      <trans-unit id="tx_igldapssoauth_config.ldap_timeout" approved="yes">
         <source>Custom network timeout (in seconds)</source>
-        <target state="needs-translation">Custom network timeout (in seconds)</target>
+        <target state="final">Délai de connexion personnalisé (en secondes)</target>
       </trans-unit>
       <trans-unit id="tx_igldapssoauth_config.ldap_binddn" approved="yes">
         <source>Bind DN</source>
@@ -155,13 +155,13 @@
         <source>User contains the list of its associated groups</source>
         <target state="final">L'utilisateur contient la liste des groupes associés</target>
       </trans-unit>
-      <trans-unit id="tx_igldapssoauth_config.include_primary_group">
+      <trans-unit id="tx_igldapssoauth_config.include_primary_group" approved="yes">
         <source>Include the primary group of the user (gidNumber / primaryGroupID)</source>
-        <target state="needs-translation">Include the primary group of the user (gidNumber / primaryGroupID)</target>
+        <target state="final">Inclure le groupe principal de l'utilisateur (gidNumber / primaryGroupID)</target>
       </trans-unit>
-      <trans-unit id="tx_igldapssoauth_config.include_primary_group.description">
+      <trans-unit id="tx_igldapssoauth_config.include_primary_group.description" approved="yes">
         <source>The primary group of a user is not necessarily part of its group membership: with the RFC 2307 (POSIX) schema it is only referenced by the "gidNumber" attribute of the user (group of class posixGroup), with Active Directory by its "primaryGroupID" (typically "Domain Users"). The group is looked up below the base DN of the groups.</source>
-        <target state="needs-translation">The primary group of a user is not necessarily part of its group membership: with the RFC 2307 (POSIX) schema it is only referenced by the "gidNumber" attribute of the user (group of class posixGroup), with Active Directory by its "primaryGroupID" (typically "Domain Users"). The group is looked up below the base DN of the groups.</target>
+        <target state="final">Le groupe primaire d'un utilisateur ne fait pas nécessairement partie de son appartenance au groupe : avec le schéma RFC 2307 (POSIX), il est uniquement référencé par l'attribut "gidNumber" de l'utilisateur (groupe de classe posixGroup), avec Active Directory par son "primaryGroupID" (typiquement "Domain Users"). Le groupe est regardé en dessous de la base DN des groupes.</target>
       </trans-unit>
       <trans-unit id="tx_igldapssoauth_config.group_membership.fe.missingUsergroupMapping" approved="yes">
         <source><![CDATA[Mapping for field "usergroup" is missing in the configuration of frontend users. You may end up importing ALL groups in LDAP into TYPO3 and get users associated to wrong groups. Suggestion: usergroup = <memberOf>]]></source>

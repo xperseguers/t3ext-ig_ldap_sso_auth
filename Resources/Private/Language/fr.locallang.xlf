@@ -299,57 +299,57 @@
         <source>Import LDAP groups (Backend)</source>
         <target state="final">Importer des groupes LDAP (Backend)</target>
       </trans-unit>
-      <trans-unit id="module_import.incomplete.title">
+      <trans-unit id="module_import.incomplete.title" approved="yes">
         <source>The list is incomplete</source>
-        <target state="needs-translation">The list is incomplete</target>
+        <target state="final">La liste est incomplète</target>
       </trans-unit>
-      <trans-unit id="module_import.incomplete.message">
+      <trans-unit id="module_import.incomplete.message" approved="yes">
         <source>Only %1$d entries are taken into account. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use the search or a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</source>
-        <target state="needs-translation">Only %1$d entries are taken into account. Either the maximum number of entries handled by this module (%2$d) has been reached or the LDAP server refuses to return more entries (size limit). Use the search or a more specific filter in the configuration to restrict the entries, or use the command "ldap:importusers" to import every user.</target>
+        <target state="final">Seules %1$d entrées sont prises en compte. Soit le nombre maximum d'entrées gérées par ce module (%2$d) a été atteint soit le serveur LDAP refuse de retourner plus d'entrées (taille limitée). Utilisez la recherche ou un filtre plus spécifique dans la configuration pour restreindre les entrées, ou utilisez la commande "ldap:importusers" pour importer chaque utilisateur.</target>
       </trans-unit>
-      <trans-unit id="module_import.search.label">
+      <trans-unit id="module_import.search.label" approved="yes">
         <source>Search</source>
-        <target state="needs-translation">Search</target>
+        <target state="final">Rechercher</target>
       </trans-unit>
-      <trans-unit id="module_import.search.placeholder">
+      <trans-unit id="module_import.search.placeholder" approved="yes">
         <source>Search by name, username, e-mail...</source>
-        <target state="needs-translation">Search by name, username, e-mail...</target>
+        <target state="final">Recherche par nom, nom d'utilisateur, e-mail...</target>
       </trans-unit>
-      <trans-unit id="module_import.search.submit">
+      <trans-unit id="module_import.search.submit" approved="yes">
         <source>Search</source>
-        <target state="needs-translation">Search</target>
+        <target state="final">Rechercher</target>
       </trans-unit>
-      <trans-unit id="module_import.search.reset">
+      <trans-unit id="module_import.search.reset" approved="yes">
         <source>Clear search</source>
-        <target state="needs-translation">Clear search</target>
+        <target state="final">Effacer la recherche</target>
       </trans-unit>
-      <trans-unit id="module_import.listing.noresult">
+      <trans-unit id="module_import.listing.noresult" approved="yes">
         <source>No entry found for "%s".</source>
-        <target state="needs-translation">No entry found for "%s".</target>
+        <target state="final">Aucun résultat trouvé pour "%s".</target>
       </trans-unit>
-      <trans-unit id="module_import.listing.summary">
+      <trans-unit id="module_import.listing.summary" approved="yes">
         <source>%1$d to %2$d of %3$d</source>
-        <target state="needs-translation">%1$d to %2$d of %3$d</target>
+        <target state="final">%1$d à %2$d sur %3$d</target>
       </trans-unit>
-      <trans-unit id="module_import.pagination.label">
+      <trans-unit id="module_import.pagination.label" approved="yes">
         <source>Pagination</source>
-        <target state="needs-translation">Pagination</target>
+        <target state="final">Pagination</target>
       </trans-unit>
-      <trans-unit id="module_import.pagination.first">
+      <trans-unit id="module_import.pagination.first" approved="yes">
         <source>First page</source>
-        <target state="needs-translation">First page</target>
+        <target state="final">Première page</target>
       </trans-unit>
-      <trans-unit id="module_import.pagination.previous">
+      <trans-unit id="module_import.pagination.previous" approved="yes">
         <source>Previous page</source>
-        <target state="needs-translation">Previous page</target>
+        <target state="final">Page précédente</target>
       </trans-unit>
-      <trans-unit id="module_import.pagination.next">
+      <trans-unit id="module_import.pagination.next" approved="yes">
         <source>Next page</source>
-        <target state="needs-translation">Next page</target>
+        <target state="final">Page suivante</target>
       </trans-unit>
-      <trans-unit id="module_import.pagination.last">
+      <trans-unit id="module_import.pagination.last" approved="yes">
         <source>Last page</source>
-        <target state="needs-translation">Last page</target>
+        <target state="final">Dernière page</target>
       </trans-unit>
       <trans-unit id="module_import_groups.empty" approved="yes">
         <source>No groups found.</source>

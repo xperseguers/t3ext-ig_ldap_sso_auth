@@ -100,6 +100,10 @@ jobs:
             typo3-versions: '^13'
           - php-versions: '8.5'
             typo3-versions: '^14'
+          - php-versions: '8.6'
+            typo3-versions: '^13'
+          - php-versions: '8.6'
+            typo3-versions: '^14'
     steps:
       - name: Check out repository
         uses: actions/checkout@v7

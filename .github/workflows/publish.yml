@@ -1,0 +1,141 @@
+name: Publish
+
+# A tag "X.Y.Z" publishes that version to TER and creates the GitHub release. The message of the
+# annotated tag is used as release notes. Any other trigger only builds the zip file.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  pull_request:
+    paths:
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TAILOR_VERSION: '2.1.0'
+
+jobs:
+  build:
+    name: Build the zip file
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.meta.outputs.key }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Setup PHP version
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          tools: composer
+      - name: Check the version numbers
+        id: meta
+        run: |
+          key=$(jq -r '.extra."typo3/cms"."extension-key"' composer.json)
+          emconf=$(php -r '$_EXTKEY = $argv[1]; include "ext_emconf.php"; echo $EM_CONF[$_EXTKEY]["version"];' "$key")
+          version=$emconf
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version=$GITHUB_REF_NAME
+          elif [ "${emconf%-dev}" != "$emconf" ]; then
+            # A build of a development version, never published
+            version=${emconf%-dev}
+            sed -i "s/$emconf/$version/" ext_emconf.php composer.json
+            emconf=$version
+          fi
+          # Optional in composer.json, but it has to match if it is there
+          composer=$(jq -r --arg version "$version" '.extra."typo3/cms".version // $version' composer.json)
+          if [ "$emconf" != "$version" ] || [ "$composer" != "$version" ] || { [ -f Documentation/guides.xml ] && ! grep -qF "release=\"$version\"" Documentation/guides.xml; }; then
+            echo "::error::Expected version $version in ext_emconf.php ($emconf), composer.json ($composer) and Documentation/guides.xml"
+            exit 1
+          fi
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Read the release notes from the tag
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "Build of version $VERSION, not published" > "$RUNNER_TEMP/release/notes.md"
+            exit 0
+          fi
+          git fetch --force origin "+refs/tags/$VERSION:refs/tags/$VERSION"
+          if [ "$(git cat-file -t "refs/tags/$VERSION")" != tag ]; then
+            echo "::error::Tag $VERSION is not annotated, there are no release notes"
+            exit 1
+          fi
+          # Without the signature of a signed tag
+          git tag -l --format='%(contents)' "$VERSION" | sed '/^-----BEGIN [A-Z ]*SIGNATURE-----$/,$d' > "$RUNNER_TEMP/release/notes.md"
+          cat "$RUNNER_TEMP/release/notes.md"
+      - name: Install Tailor
+        run: composer global require "typo3/tailor:$TAILOR_VERSION" --no-progress --prefer-dist
+      - name: Create the zip file
+        env:
+          KEY: ${{ steps.meta.outputs.key }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          # Not part of the default exclusions of Tailor
+          rm -f phpstan.dist.neon
+          "$(composer global config bin-dir --absolute --quiet)/tailor" create-artefact "$VERSION" "$KEY"
+          mv "tailor-version-artefact/${KEY}_${VERSION}.zip" "$RUNNER_TEMP/release/"
+          unzip -Z1 "$RUNNER_TEMP/release/${KEY}_${VERSION}.zip" | sort
+      - name: Keep the zip file and the release notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+
+  ter:
+    name: Publish to TER
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup PHP version
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4'
+          extensions: zip
+          tools: composer
+      - name: Install Tailor
+        run: composer global require "typo3/tailor:$TAILOR_VERSION" --no-progress --prefer-dist
+      - name: Download the zip file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Upload to TER
+        env:
+          TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
+          KEY: ${{ needs.build.outputs.key }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          "$(composer global config bin-dir --absolute --quiet)/tailor" ter:publish \
+            --artefact="release/${KEY}_${VERSION}.zip" --comment="$(cat release/notes.md)" "$VERSION" "$KEY"
+
+  github-release:
+    name: Create the GitHub release
+    needs: [build, ter]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the zip file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh release create "$VERSION" release/*.zip --verify-tag --title "$VERSION" --notes-file release/notes.md
